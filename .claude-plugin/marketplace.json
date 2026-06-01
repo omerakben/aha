@@ -1,0 +1,14 @@
+{
+  "name": "aha",
+  "owner": {
+    "name": "Omer Akben",
+    "url": "https://github.com/omerakben"
+  },
+  "plugins": [
+    {
+      "name": "aha",
+      "source": "./",
+      "description": "AHA (Aligned Human–AI) prompting pipeline: ask-me → align-me → critique-this → optimize-prompt → handoff packet, plus a post-run debrief."
+    }
+  ]
+}

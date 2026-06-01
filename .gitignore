@@ -1,0 +1,15 @@
+# OS / editor cruft
+.DS_Store
+*.log
+.idea/
+.vscode/
+
+# Local session history and buffers (not for the public repo)
+.remember/
+
+# Planning specs — local only, not shipped
+docs/superpowers/
+
+# Browser-capture artifacts
+.playwright-mcp/
+*.screenshot.png

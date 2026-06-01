@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AHA — Aligned Human–AI</title>
+<meta name="description" content="A prompting kit that turns a fuzzy agentic ask into a cold-runnable agent prompt plus a scope TLDR. Six skills for Cursor and Claude Code." />
+<meta name="color-scheme" content="dark" />
+<meta property="og:title" content="AHA — Aligned Human–AI" />
+<meta property="og:description" content="Turn a fuzzy agentic ask into a cold-runnable agent prompt, plus a scope a novice can run." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d10'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' font-weight='700' fill='%23ffb454'%3E%3E_%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0d10;
+    --bg-elev: #111419;
+    --bg-term: #0e1116;
+    --text: #e8e8ea;
+    --dim: #9aa0aa;
+    --faint: #5a606b;
+    --accent: #ffb454;
+    --accent-soft: rgba(255, 180, 84, 0.13);
+    --border: #1c2026;
+    --border-soft: #15181d;
+    --radius: 11px;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --maxw: 760px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* atmosphere: amber glow up top + faint grain, never a flat fill */
+    background-image:
+      radial-gradient(820px 460px at 50% -8%, rgba(255, 180, 84, 0.07), transparent 62%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    background-blend-mode: normal, overlay;
+    background-attachment: fixed, fixed;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  ::selection { background: var(--accent); color: #1a1205; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(11, 13, 16, 0.72);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand { font-weight: 800; letter-spacing: 0.02em; color: var(--text); font-size: 16px; }
+  .brand .b-accent { color: var(--accent); }
+  .nav-links { display: flex; gap: 20px; font-size: 13px; }
+  .nav-links a { color: var(--dim); }
+  .nav-links a:hover { color: var(--accent); text-decoration: none; }
+
+  /* ---------- hero ---------- */
+  header.hero { padding: 78px 0 60px; border-bottom: 1px solid var(--border-soft); }
+  .eyebrow { color: var(--faint); font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; }
+  h1.logo {
+    margin: 12px 0 2px;
+    font-size: clamp(64px, 19vw, 132px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
+  }
+  h1.logo .cursor {
+    color: var(--accent);
+    font-weight: 500;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .subtitle { color: var(--accent); font-size: clamp(17px, 4.4vw, 22px); font-weight: 500; letter-spacing: 0.01em; }
+  .lede { color: var(--dim); max-width: 56ch; margin: 18px 0 28px; font-size: 15.5px; }
+
+  /* ---------- terminal block ---------- */
+  .term {
+    position: relative;
+    background: var(--bg-term);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.02) inset, 0 18px 40px -28px rgba(0,0,0,0.9);
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 13px;
+    border-bottom: 1px solid var(--border-soft);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
+  .dot.amber { background: var(--accent); }
+  .term-title { margin-left: 6px; color: var(--faint); font-size: 11.5px; letter-spacing: 0.04em; }
+  .term-body { margin: 0; padding: 15px 16px 16px; overflow-x: auto; font-size: 13px; line-height: 1.85; }
+  .term-body .c { color: var(--faint); }       /* comment */
+  .term-body .p { color: var(--accent); user-select: none; }  /* prompt sigil */
+  .term-body .o { color: var(--text); }         /* command */
+  .copy {
+    position: absolute; top: 8px; right: 9px;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--dim); background: var(--bg-elev);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 9px; cursor: pointer; transition: color .15s, border-color .15s;
+  }
+  .copy:hover { color: var(--accent); border-color: var(--accent); }
+  .copy.ok { color: var(--accent); border-color: var(--accent); }
+
+  /* ---------- buttons ---------- */
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .btn {
+    font-family: var(--mono); font-size: 13.5px; font-weight: 500;
+    padding: 11px 20px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--text);
+    transition: border-color .16s, color .16s, background .16s, transform .16s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .btn.primary:hover { background: rgba(255,180,84,0.2); }
+  .btn.ghost:hover { border-color: var(--dim); color: var(--accent); }
+
+  /* ---------- sections ---------- */
+  section { padding: 52px 0; border-bottom: 1px solid var(--border-soft); }
+  .h-tag { color: var(--dim); font-size: 17px; font-weight: 700; margin: 0 0 26px; letter-spacing: 0.01em; }
+  .h-tag .hash { color: var(--accent); }
+
+  /* pipeline */
+  .pipe { display: grid; gap: 0; }
+  .step {
+    display: grid; grid-template-columns: 18px 1fr; gap: 14px;
+    padding: 13px 0; border-top: 1px solid var(--border-soft);
+  }
+  .step:first-child { border-top: 0; }
+  .rail { position: relative; color: var(--faint); text-align: center; font-size: 13px; }
+  .rail .arrow { color: var(--accent); }
+  .step .name { color: var(--accent); font-weight: 700; }
+  .step .desc { color: var(--dim); display: block; font-size: 14px; }
+  .step.loop .rail { color: var(--accent); }
+  .step.loop .name { color: var(--text); }
+  .step.loop .tag { color: var(--faint); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+  /* why */
+  .why { display: grid; gap: 18px; }
+  .why-item { display: grid; grid-template-columns: 16px 1fr; gap: 13px; }
+  .why-item .mark { color: var(--accent); }
+  .why-item b { color: var(--text); font-weight: 700; }
+  .why-item span { color: var(--dim); }
+
+  /* quickstart */
+  .qs-steps { counter-reset: s; margin: 22px 0 0; padding: 0; list-style: none; }
+  .qs-steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 7px 0; color: var(--dim); }
+  .qs-steps li::before { content: counter(s); color: var(--accent); font-weight: 700; }
+  .qs-steps code { color: var(--accent); }
+
+  /* footer */
+  footer { padding: 38px 0 60px; color: var(--faint); font-size: 12.5px; }
+  footer .line { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  footer a { color: var(--dim); }
+  footer a:hover { color: var(--accent); }
+  footer .sep { color: var(--border); }
+
+  /* ---------- motion: one orchestrated load + scroll reveal ---------- */
+  [data-rise] { opacity: 0; transform: translateY(14px); animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  /* hidden initial state applies only when JS is present, so no-JS shows everything */
+  .js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  [data-reveal].in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, h1.logo .cursor { animation: none !important; transition: none !important; }
+    [data-rise], [data-reveal] { opacity: 1 !important; transform: none !important; }
+  }
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-inner">
+    <span class="brand">&gt;<span class="b-accent">_</span> aha</span>
+    <span class="nav-links">
+      <a href="#pipeline">pipeline</a>
+      <a href="#quickstart">quickstart</a>
+      <a href="https://github.com/omerakben/aha" target="_blank" rel="noopener">GitHub</a>
+    </span>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow" data-rise style="animation-delay:.02s">aligned human–ai</div>
+      <h1 class="logo" data-rise style="animation-delay:.08s">AHA<span class="cursor">_</span></h1>
+      <div class="subtitle" data-rise style="animation-delay:.16s">A prompting kit with strict stop gates.</div>
+      <p class="lede" data-rise style="animation-delay:.24s">
+        Turn a fuzzy agentic ask into a cold-runnable agent prompt — plus a scope TLDR a novice can run. Six skills for Cursor and Claude Code.
+      </p>
+
+      <div class="term" data-rise style="animation-delay:.32s" aria-label="install commands">
+        <div class="term-bar">
+          <span class="dot amber"></span><span class="dot"></span><span class="dot"></span>
+          <span class="term-title">bash — install</span>
+        </div>
+        <pre class="term-body"><code><span class="c"># Claude Code</span>
+<span class="p">$</span> <span class="o">/plugin marketplace add omerakben/aha</span>
+<span class="p">$</span> <span class="o">/plugin install aha@aha</span>
+
+<span class="c"># Cursor (or manual)</span>
+<span class="p">$</span> <span class="o">git clone https://github.com/omerakben/aha &amp;&amp; ./install.sh</span></code></pre>
+        <button class="copy" type="button" aria-label="Copy install commands">copy</button>
+      </div>
+
+      <div class="cta" data-rise style="animation-delay:.4s">
+        <a class="btn primary" href="#quickstart">Get started →</a>
+        <a class="btn ghost" href="https://github.com/omerakben/aha" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="pipeline">
+    <div class="wrap">
+      <h2 class="h-tag" data-reveal><span class="hash">##</span> pipeline</h2>
+      <div class="pipe">
+        <div class="step" data-reveal>
+          <div class="rail">1</div>
+          <div><span class="name">ask-me</span><span class="desc">3–5 ranked questions, each one where two answers change the plan.</span></div>
+        </div>
+        <div class="step" data-reveal>
+          <div class="rail"><span class="arrow">↓</span></div>
+          <div><span class="name">align-me</span><span class="desc">Restate the task, surface assumptions, report confidence and status.</span></div>
+        </div>
+        <div class="step" data-reveal>
+          <div class="rail"><span class="arrow">↓</span></div>
+          <div><span class="name">critique-this</span><span class="desc">Strengths, failures with fixes, and the single highest-leverage change.</span></div>
+        </div>
+        <div class="step" data-reveal>
+          <div class="rail"><span class="arrow">↓</span></div>
+          <div><span class="name">optimize-prompt</span><span class="desc">Rewrite the brief as a standalone prompt a cold agent can run.</span></div>
+        </div>
+        <div class="step" data-reveal>
+          <div class="rail"><span class="arrow">↓</span></div>
+          <div><span class="name">handoff packet</span><span class="desc">Scope, the prompt, inputs, run steps, risks. One document under 800 words.</span></div>
+        </div>
+        <div class="step loop" data-reveal>
+          <div class="rail"><span class="arrow">↻</span></div>
+          <div><span class="name">debrief</span> <span class="tag">post-run</span><span class="desc">Packet versus reality, and one concrete change for the next run.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="wrap">
+      <h2 class="h-tag" data-reveal><span class="hash">##</span> why</h2>
+      <div class="why">
+        <div class="why-item" data-reveal>
+          <span class="mark">▸</span>
+          <div><b>Strict stop gates.</b> <span>The model asks, aligns, and critiques before it writes. No skipping ahead.</span></div>
+        </div>
+        <div class="why-item" data-reveal>
+          <span class="mark">▸</span>
+          <div><b>No secrets.</b> <span>Skills use <code>[SPECIFY: ...]</code> placeholders and never invent tenant facts, repo URLs, or tool names.</span></div>
+        </div>
+        <div class="why-item" data-reveal>
+          <span class="mark">▸</span>
+          <div><b>Runs cold.</b> <span>The packet's agent prompt executes in a fresh chat with zero prior context.</span></div>
+        </div>
+        <div class="why-item" data-reveal>
+          <span class="mark">▸</span>
+          <div><b>Six skills, MIT, two editors.</b> <span>One install for Cursor and Claude Code.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <div class="wrap">
+      <h2 class="h-tag" data-reveal><span class="hash">##</span> quickstart</h2>
+      <div class="term" data-reveal aria-label="usage example">
+        <div class="term-bar">
+          <span class="dot amber"></span><span class="dot"></span><span class="dot"></span>
+          <span class="term-title">aha — usage</span>
+        </div>
+        <pre class="term-body"><code><span class="p">/aha</span>
+
+<span class="o">Task: triage failed webhook deliveries and suggest retries.</span></code></pre>
+        <button class="copy" type="button" aria-label="Copy usage example">copy</button>
+      </div>
+      <ol class="qs-steps" data-reveal>
+        <li>Answer the phase-1 questions.</li>
+        <li>Reply <code>continue</code> after the critique.</li>
+        <li>Copy the packet into a ticket or a new agent chat.</li>
+        <li>After the run, <code>/debrief</code> with the packet and what happened.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap line">
+    <span class="brand">&gt;<span class="b-accent">_</span> aha</span>
+    <span class="sep">·</span><span>Aligned Human–AI</span>
+    <span class="sep">·</span><a href="https://github.com/omerakben/aha" target="_blank" rel="noopener">github.com/omerakben/aha</a>
+    <span class="sep">·</span><span>MIT</span>
+    <span class="sep">·</span><span>Omer Akben · 2026</span>
+  </div>
+</footer>
+
+<script>
+  // copy buttons
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = btn.closest(".term").querySelector("code");
+      var text = (code.innerText || code.textContent).trim();
+      var done = function () {
+        var prev = btn.textContent;
+        btn.textContent = "copied ✓";
+        btn.classList.add("ok");
+        setTimeout(function () { btn.textContent = prev; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+
+  // scroll reveal (skipped under reduced-motion)
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    document.querySelectorAll("[data-reveal]").forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll("[data-reveal]").forEach(function (el) { el.classList.add("in"); });
+  }
+</script>
+</body>
+</html>

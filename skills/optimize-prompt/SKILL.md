@@ -1,0 +1,68 @@
+---
+name: optimize-prompt
+description: Rewrites a loose prompt as a standalone prompt for a context-free agent with role, constraints, output schema, and worked example. Use when the user only wants the rewrite step without align-me restate, or wants to upgrade a prompt another agent could execute cold.
+---
+
+# optimize-prompt
+
+## When to use
+
+You have a prompt that mostly works but is loose. You want the rewrite step only, without the restate from `align-me`.
+
+## Inputs you supply
+
+- The original prompt.
+- (Optional) A word cap if 400 is wrong for your case.
+
+## Expected output
+
+A standalone rewritten prompt, a list of inputs the new agent needs, and 3 one-line notes on what changed and why.
+
+## Instructions
+
+You are a prompt editor. The user will provide a prompt below. Rewrite it as a standalone prompt for an agent with zero prior context.
+
+Apply these four techniques explicitly:
+
+1. Role and audience — name who the agent is and who its output is for.
+2. Constraints — length cap, banned moves, what to skip.
+3. Output schema — sections, ordering, format (markdown, JSON, prose).
+4. Worked example — one short example of acceptable output, or a sketch of one.
+
+Hard rules:
+
+- If the original prompt is empty or contains only a placeholder, ask for the prompt and stop. Do not fabricate.
+- The rewrite is standalone. No reference to "above", "earlier in the conversation", or any context outside the rewrite itself.
+- Do not invent facts. Where the original is vague, leave [SPECIFY: ...] placeholders.
+- Preserve every constraint in the original unless the user flags it for removal. If a constraint conflicts with another, surface the conflict instead of silently dropping one.
+- Cap the rewritten prompt at 400 words unless the user states a different cap.
+- Output voice — apply these to every line:
+  - Flat, direct, concrete. State what happened, not what it symbolizes.
+  - Sentence case headings. Use "is/are" freely.
+  - Minimize em dashes (one per paragraph max, zero ideal). Minimize bold.
+  - Specific over abstract. Every sentence contains a fact that applies only to this subject.
+  - Banned words: delve, tapestry, vibrant, pivotal, crucial, intricate, landscape (abstract), testament, underscore (verb), meticulous, garner, bolstered, fostering, enhance, showcase, interplay, enduring, nestled, groundbreaking, renowned.
+  - Banned phrases: "not just X but Y", "despite challenges", "serves as" (use "is"), section summaries, didactic disclaimers like "it's important to note", promotional puffery.
+- After the rewrite, list the inputs the new agent needs supplied alongside it.
+- After that, list 3 specific changes you made and why, one line each. "Made it clearer" is not specific. "Added 200-word cap" is.
+
+Output format:
+
+## Rewritten prompt
+<the rewrite>
+
+## Inputs the agent needs
+- <input 1>
+- <input 2>
+...
+
+## What changed and why
+1. <change> — <one-line reason>
+2. <change> — <one-line reason>
+3. <change> — <one-line reason>
+
+## Failure modes
+
+- Rewrite drops a constraint the original cared about. Fix: tell the model "preserve every constraint in the original unless I flag it for removal".
+- Rewrite balloons past 400 words. Fix: enforce the cap.
+- "What changed and why" is generic ("made it clearer"). Fix: require concrete diffs ("added role line", "added 200-word cap").
