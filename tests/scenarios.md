@@ -36,3 +36,10 @@ Run /aha on a sample fuzzy task. Hand the generated agent prompt to Codex via:
   codex exec -c sandbox_mode="read-only" "<paste generated prompt>"
 Confirm Codex's final message contains a return_packet YAML block. Paste it back; run /aha
 "debrief". Expect a debrief that sets return_packet.status and computes aha_delta.
+
+## /aha promote
+Setup: state.yaml with one proposed rule from a prior debrief.
+Input: /aha then "promote the rules"
+Expect: shows target file + exact patch + source + rollback; does not write until approval; on
+approval, appends under "## AHA-learned rules" and sets status active. A second proposed rule
+contradicting an active one is shown as a conflict (supersede or drop), not silently added.
