@@ -125,6 +125,21 @@
   .copy:hover { color: var(--accent); border-color: var(--accent); }
   .copy.ok { color: var(--accent); border-color: var(--accent); }
 
+  /* per-command rows with individual copy buttons */
+  .term-body .cmd { display: flex; align-items: center; gap: 10px; }
+  .term-body .cmd code { flex: 1 1 auto; min-width: 0; overflow-x: auto; white-space: pre; }
+  .term-body .c.gap { margin-top: 12px; }
+  .copy-line {
+    flex: none;
+    font-family: var(--mono); font-size: 10.5px;
+    color: var(--faint); background: var(--bg-elev);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 2px 8px; cursor: pointer;
+    transition: color .15s, border-color .15s;
+  }
+  .copy-line:hover, .copy-line:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .copy-line.ok { color: var(--accent); border-color: var(--accent); }
+
   /* ---------- buttons ---------- */
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
   .btn {
@@ -167,8 +182,8 @@
 
   /* quickstart */
   .qs-steps { counter-reset: s; margin: 22px 0 0; padding: 0; list-style: none; }
-  .qs-steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 7px 0; color: var(--dim); }
-  .qs-steps li::before { content: counter(s); color: var(--accent); font-weight: 700; }
+  .qs-steps li { counter-increment: s; position: relative; padding: 7px 0 7px 28px; color: var(--dim); }
+  .qs-steps li::before { content: counter(s); position: absolute; left: 0; top: 7px; color: var(--accent); font-weight: 700; }
   .qs-steps code { color: var(--accent); }
 
   /* footer */
@@ -221,13 +236,13 @@
           <span class="dot amber"></span><span class="dot"></span><span class="dot"></span>
           <span class="term-title">bash — install</span>
         </div>
-        <pre class="term-body"><code><span class="c"># Claude Code</span>
-<span class="p">$</span> <span class="o">/plugin marketplace add omerakben/aha</span>
-<span class="p">$</span> <span class="o">/plugin install aha@aha</span>
-
-<span class="c"># Cursor (or manual)</span>
-<span class="p">$</span> <span class="o">git clone https://github.com/omerakben/aha &amp;&amp; ./install.sh</span></code></pre>
-        <button class="copy" type="button" aria-label="Copy install commands">copy</button>
+        <div class="term-body cmds">
+          <div class="c"># Claude Code</div>
+          <div class="cmd"><code><span class="p">$</span> <span class="o">/plugin marketplace add omerakben/aha</span></code><button class="copy-line" type="button" data-cmd="/plugin marketplace add omerakben/aha" aria-label="Copy: plugin marketplace add">copy</button></div>
+          <div class="cmd"><code><span class="p">$</span> <span class="o">/plugin install aha@aha</span></code><button class="copy-line" type="button" data-cmd="/plugin install aha@aha" aria-label="Copy: plugin install">copy</button></div>
+          <div class="c gap"># Cursor (or manual)</div>
+          <div class="cmd"><code><span class="p">$</span> <span class="o">git clone https://github.com/omerakben/aha &amp;&amp; ./install.sh</span></code><button class="copy-line" type="button" data-cmd="git clone https://github.com/omerakben/aha &amp;&amp; ./install.sh" aria-label="Copy: git clone and install">copy</button></div>
+        </div>
       </div>
 
       <div class="cta" data-rise style="animation-delay:.4s">
@@ -332,6 +347,27 @@
     btn.addEventListener("click", function () {
       var code = btn.closest(".term").querySelector("code");
       var text = (code.innerText || code.textContent).trim();
+      var done = function () {
+        var prev = btn.textContent;
+        btn.textContent = "copied ✓";
+        btn.classList.add("ok");
+        setTimeout(function () { btn.textContent = prev; btn.classList.remove("ok"); }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+
+  // per-command copy buttons
+  document.querySelectorAll(".copy-line").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-cmd") || "";
       var done = function () {
         var prev = btn.textContent;
         btn.textContent = "copied ✓";
