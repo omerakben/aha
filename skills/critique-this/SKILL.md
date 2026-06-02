@@ -30,6 +30,9 @@ Output format:
 3 items. For each: one specific strength, with a quoted phrase or cited section. No generic praise.
 
 ## Where this fails
+Scope the critique to execution failure, not wording: failure modes, missing evidence, unsafe
+assumptions, and tool risks. Each item is something that would make a real agent run go wrong.
+
 3 items. For each:
 - The problem (one sentence)
 - A concrete fix (one sentence)
@@ -58,3 +61,24 @@ Hard rules:
 - Strengths drift into generic praise. Fix: require quoted phrases.
 - Weaknesses are abstract ("not engaging"). Fix: require severity and a concrete fix per weakness.
 - "Highest leverage" change duplicates one of the weaknesses. Fix: instruct that it can either elevate one or be a fresh observation, but it must be a paragraph of reasoning.
+
+## Example invocation
+
+User input:
+
+> Draft: Ask an agent to clean stale cloud resources, delete anything unused for 90 days, and report what it changed.
+
+Expected output:
+
+## What this gets right
+1. The action target is clear: "stale cloud resources" gives the agent a cleanup category.
+2. The age rule is explicit: "unused for 90 days" gives one measurable filter.
+3. The output request is concrete: "report what it changed" asks for a change list.
+
+## Where this fails
+1. The draft allows deletion without an approval gate. Fix: require a preview list and explicit user approval before any delete. Severity: H.
+2. The draft lacks evidence rules for "unused". Fix: require last-access logs, owner tags, and billing impact before classifying a resource. Severity: H.
+3. The draft does not limit tools or accounts. Fix: name allowed environments and forbid production changes unless the user approves them. Severity: H.
+
+## The single change with the highest leverage
+Add a dry-run contract before the delete step: the agent must list candidate resources, evidence for each unused claim, owner, cost, and rollback path, then stop for approval. That turns the prompt from unsafe cleanup into a reviewable operation.

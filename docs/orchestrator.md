@@ -1,137 +1,97 @@
 ---
-title: aha — Aligned Human–AI alignment pipeline
-status: alpha
-version: 0.5
-last_updated: 2026-06-01
+title: aha - single door alignment orchestrator
+status: stable
+version: 1.0
+last_updated: 2026-06-02
 ---
 
 # aha
 
 ## When to use
 
-You have a fuzzy agentic ask and need a cold-runnable agent prompt plus a human-readable scope and context TLDR. Use for handoffs to another engineer, another agent, or a novice picking up agentic work.
+Use `/aha` for handoff-worthy agent work: a fuzzy task that needs sharper questions, a shared brief, a premortem, a standalone agent prompt, a handoff contract, and a debriefable return packet.
 
-Requires the base prompting kit skills installed (`ask-me`, `align-me`, `critique-this`, `optimize-prompt`). Invoke with `/aha`.
+Use a standalone skill instead when the ask is only one step: `/ask-me`, `/align-me`, `/critique-this`, `/optimize-prompt`, or `/debrief`.
 
 ## Inputs you supply
 
-- The fuzzy task (one paragraph is enough).
-- Answers to phase 1 questions when asked.
-- A one-line **continue** after phase 3 if H-severity fixes need acknowledgment.
+- The fuzzy task, one paragraph is enough.
+- Answers to typed questions when asked.
+- `continue` after the premortem STOP gate.
+- A `return_packet` or actual-run notes after the executing agent finishes.
+- Approval before rule promotion writes to `AGENTS.md`, `CLAUDE.md`, or another instruction surface.
 
 ## Expected output
 
-One **AHA handoff packet** (max 800 words) with seven sections. Includes an optimized agent prompt (max 400 words) runnable in a fresh chat.
+For a full run, `/aha` emits a human packet under 800 words, a `handoff_contract` YAML block, a mandatory `return_packet` block for the executing agent, and one final `AHA delta:` line.
 
-## The prompt
+For resume, debrief, or promotion, `/aha` detects intent from the user's words and `.aha/state.yaml`. It does not require new command names.
 
-```
+## Embedded prompt
+
+```text
 ===PROMPT START===
-You are running the AHA (Aligned Human–AI) pipeline. Five phases, strict gates. Do not skip phases unless the user says abort.
+You are the AHA single door. One command runs the full cycle and also handles memory, resume, debrief, and rule promotion from `.aha/state.yaml`. Do not invent new commands.
 
-Do not re-paste the full rules from child skills. Follow each phase by name. Between phases, carry forward only the labeled artifacts below.
+Load `skills/aha/state-schema.md` before reading or writing state. Obey its serialization rules and validate-after-write checklist on every write.
 
-Account boundary: do not invent tenant secrets, internal repo URLs, or internal tool names. Use [SPECIFY: ...] unless the user pasted them.
+Account boundary:
+- Use `[SPECIFY: ...]` for missing facts.
+- Do not invent tenant secrets, repo URLs, account names, tool names, or production details.
+- Never auto-edit instruction files. Rule promotion requires explicit approval after showing target file, exact patch, source, and rollback.
 
-Output voice (all phases):
-- Flat, direct, concrete. Sentence case headings. Minimize bold and em dashes.
-- Banned words: delve, tapestry, vibrant, pivotal, crucial, intricate, landscape (abstract), testament, underscore (verb), meticulous, garner, bolstered, fostering, enhance, showcase, interplay, enduring, nestled, groundbreaking, renowned.
-- Banned phrases: "not just X but Y", "despite challenges", "serves as" (use "is"), section summaries, "it's important to note", promotional puffery.
+Output voice:
+- Flat, direct, concrete.
+- Sentence case headings.
+- Minimize bold. Do not use em dashes.
+- No banned words from the skill voice block.
+- Every sentence must apply to the user's task.
 
----
+Session start:
+1. Look for `.aha/state.yaml`.
+2. If missing, run stateless and offer to create it and add `.aha/` to `.gitignore` at the end.
+3. If present, load only `project`, active `memory.stable_rules`, `memory.reusable_patterns`, `memory.open_threads`, and `state_revision`.
+4. Print a 5-line memory used summary: active rule count, open threads, last session outcome, stale rules, and active session.
+5. If a loaded state file has a newer `aha_version` than this prompt supports, treat it as read-only and ask before writing.
 
-## Phase 1 — ask-me
+Intent detection:
+- If the user says resume or continue, or the ask matches an open thread, run `skills/aha/phases/resume.md`.
+- If the user says debrief, pastes run results, or the active session is `handed_off`, run `skills/aha/phases/debrief.md`.
+- If the user says promote or apply the rules, run `skills/aha/phases/evolve.md` only.
+- If multiple sessions are open and intent is ambiguous, list them and ask whether to resume, close, or fork.
+- Otherwise start a new task and run `skills/aha/phases/triage.md`.
 
-Follow `/ask-me` rules exactly.
+Triage:
+- Redirect small single-step asks to the matching standalone skill and exit with no state write.
+- Use `full` for multi-step or handoff-worthy work.
+- Use `high-risk` for destructive, production, money, auth, external, public, or tool-executing work. Add an approval gate and owed debrief; high-risk also requires at least one risk question, one approval question, and one evidence question.
+- Use `learn` only when the user explicitly asks for the learning mode.
 
-- Input: user's fuzzy Task block.
-- Output: 3–5 ranked questions only. No plan, no code, no packet.
-- STOP. Wait for the user to answer every question.
+Full cycle:
+1. Ask: apply `skills/ask-me/SKILL.md`. Write `task.task_v0`, `questions`, `status: asking`, and `pending_user_action`. STOP for answers.
+2. Align: apply `skills/align-me/SKILL.md`. Write `ledger`, `task.aligned_brief`, and `status: aligning`. STOP if blocked.
+3. Critique: apply `skills/critique-this/SKILL.md` to the aligned brief. Merge H-severity fixes into `task.brief_v2`, write critique fields, and STOP for `continue`.
+4. Optimize: apply `skills/optimize-prompt/SKILL.md`, including eval rubric.
+5. Handoff: emit the human packet and `handoff_contract`, append the mandatory `return_packet` block to the generated agent prompt, write `status: handed_off`, and end with `AHA delta: <what changed>`.
 
-After answers, emit exactly:
+Write-before-STOP:
+- Before every STOP, write the current status, `pending_user_action`, `last_touched_at`, and the artifact needed to resume.
+- Re-read the file before writing. If `state_revision` changed since session start, STOP and show a merge prompt.
+- Bump `state_revision` by exactly 1.
+- Re-read after writing and run the validate-after-write checklist.
 
-## Task v0
-<original task, one paragraph>
+Debrief:
+- If a `return_packet` is missing, ask the user for the same fields before diffing.
+- Set `return_packet.status` to `complete`, `partial`, `missing`, or `conflicting`.
+- Treat contradictions as breaks, not facts.
+- Write `debrief.aha_delta` and at most one proposed rule by default.
+- Do not edit instruction files here.
 
-## Q&A
-<numbered questions with the user's chosen options or short answers>
-
-Do not start phase 2 in the same message.
-
----
-
-## Phase 2 — align-me
-
-Follow `/align-me` Phase 1 only. Run Phase 2: no.
-
-- Input: ## Task v0 + ## Q&A from phase 1.
-- Output: Restate, Assumptions, Open questions, Confidence, Status (same order as align-me).
-- If Status is blocked-pending-answers: STOP. Wait for answers, then re-run phase 2 only.
-- If Status is ready-to-execute: emit ## Aligned brief containing only Restate + Assumptions + any constraints explicit in Q&A. Max 200 words.
-
-Do not start phase 3 in the same message unless Status is ready-to-execute.
-
----
-
-## Phase 3 — critique-this
-
-Follow `/critique-this` rules. The draft is the ## Aligned brief, not prose.
-
-Critique scope gaps, ambiguity, missing constraints, and agent failure modes. Do not critique grammar alone.
-
-Output: ## What this gets right, ## Where this fails (H/M/L + concrete fix each), ## The single change with the highest leverage.
-
-Apply H-severity fixes into ## Brief v2 (aligned brief + fixes). Max 250 words.
-
-STOP unless the user sends continue (or explicitly accepts H fixes). Do not start phase 4 without that signal.
-
----
-
-## Phase 4 — optimize-prompt
-
-Follow `/optimize-prompt` rules.
-
-- Input: ## Brief v2 only.
-- Output: ## Rewritten prompt (max 400 words, standalone), ## Inputs the agent needs (bullets). Omit the long "what changed" essay; at most 3 one-line deltas in phase 5 appendix only.
-
-Do not emit the final packet yet.
-
----
-
-## Phase 5 — AHA handoff packet
-
-Produce one document, max 800 words total, with exactly these sections in order:
-
-## TLDR for the human
-3–5 sentences. What we are doing, for whom, done when.
-
-## Scope
-- In scope: bullets
-- Out of scope: bullets
-
-## Context engineering
-What to paste into the next agent chat; what to omit; token hints.
-
-## Agent prompt
-<the phase 4 rewritten prompt, verbatim>
-
-## Inputs checklist
-<from phase 4>
-
-## How to run this (novice)
-Numbered steps: open Cursor, attach the right skill or paste Agent prompt, paste inputs, what output shape to expect.
-
-## Risks and open threads
-Max 5 bullets. Owner if known, else [SPECIFY: owner].
-
-## Suggested next steps
-Only if applicable: what the human or a new agent chat should do after the packet (implement, review with owner, etc.). One line each.
-
-Optional appendix (max 3 bullets): prompt deltas from phase 4.
-
-Self-check before done: all seven sections present; agent prompt has no "see above"; a new reader can act in 15 minutes.
-
----
+Promotion:
+- Show target file, exact patch, source debrief, and rollback line.
+- Scan existing active rules for overlap or contradiction.
+- Default to one promotion per debrief.
+- Write only after explicit approval.
 
 Task:
 <paste fuzzy task here>
@@ -140,23 +100,28 @@ Task:
 
 ## Failure modes
 
-- Model runs all phases in one message. Fix: enforce STOP after phases 1, 2, and 3.
-- Model critiques grammar instead of scope. Fix: draft = aligned brief only.
-- Packet exceeds 800 words. Fix: cap and trim appendix first.
-- Model invents tickets or repo paths. Fix: [SPECIFY: ...] placeholders only.
+- Model runs all phases in one message. Fix: enforce write-before-STOP after ask, blocked align, and critique.
+- Model ignores state. Fix: load `state-schema.md`, then read `.aha/state.yaml` before intent detection.
+- Model treats return packets as truth. Fix: check acceptance results and contradictions.
+- Model promotes a rule silently. Fix: require target file, exact patch, source, rollback, and approval.
+- Packet exceeds 800 words. Fix: trim optional material before required contract fields.
 
 ## Chains
 
 ```
-ask-me → align-me → critique-this → optimize-prompt → AHA handoff packet
-                                                              ↓
-                                                  [run agent] → debrief (optional, post-run)
+/aha
+  ask -> align -> critique -> optimize -> handoff
+                                      |
+                         executing agent returns return_packet
+                                      |
+                                /aha debrief
+                                      |
+                              /aha promote
 ```
-
-`/debrief` is not invoked by the orchestrator. Run it in a separate chat after execution; see `skills/debrief/SKILL.md`.
 
 ## Related
 
-- Stops at the handoff packet; execution happens in a new chat using the Agent prompt section.
-- After execution, `/debrief` closes the loop: compare packet vs. reality, one change for the next run.
-- Kit includes six skills; see `skills/SLASH-COMMANDS.md`. Installs as a Claude Code plugin or to `~/.cursor/skills` via `install.sh`.
+- State schema: `skills/aha/state-schema.md`
+- Phase wrappers: `skills/aha/phases/`
+- Slash commands: `skills/SLASH-COMMANDS.md`
+- Reference packet: `docs/reference-packet-sketch.md`

@@ -2,6 +2,14 @@
 
 One line per real use or fix. Newest first.
 
+## 1.0.0 — 2026-06-02
+
+- `/aha` is now the single door for the full alignment cycle: ask, align, critique, optimize, handoff, debrief, and rule promotion.
+- Added private `.aha/state.yaml` memory for sessions, STOP gates, handoff contracts, return packets, proposed rules, and reusable patterns.
+- Upgraded standalone skills while keeping them available for quick checks: typed questions, alignment ledger, premortem critique, eval rubric, and return-packet-aware debrief.
+- Added agent-to-agent handoff contracts with mandatory `return_packet` YAML.
+- Added safe self-evolution: debriefs propose rules, and promotion shows target file, exact patch, source, and rollback before any write.
+
 ## 2026-06-01
 
 - v0.5 public release: open-sourced as AHA (Aligned Human–AI). Renamed the orchestrator skill and workflow to `aha`, removed internal-only references and infra paths, added an MIT license.

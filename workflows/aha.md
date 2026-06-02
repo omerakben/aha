@@ -1,8 +1,8 @@
-# aha — fuzzy ask → AHA handoff packet
+# aha - single door alignment workflow
 
-**When:** You need human–AI alignment: clarified scope, critiqued brief, optimized agent prompt, and a packet a novice can run cold.  
-**Time:** 15–25 minutes (includes user answer waits)  
-**Stop when:** Phase 5 AHA handoff packet is complete and self-check passes
+**When:** You need a handoff-worthy agent task clarified, contracted, and debriefable.  
+**Time:** 15-25 minutes for a full run, plus user answer waits.  
+**Stop when:** The handoff packet and `handoff_contract` are complete, state validates, and the run ends with `AHA delta:`.
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@ Install the kit. Either add it as a Claude Code plugin:
 /plugin install aha@aha
 ```
 
-Or copy the folder and run the Cursor installer:
+Or copy the folder and run the installer:
 
 ```bash
 cd /path/to/aha
@@ -21,9 +21,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-## Steps (same chat recommended)
-
-### 0. Invoke once
+## Start
 
 ```
 /aha
@@ -31,70 +29,83 @@ chmod +x install.sh
 Task: <your fuzzy agentic ask>
 ```
 
-### 1. Phase 1 — ask-me
+`/aha` checks `.aha/state.yaml` first. If state exists, it loads active rules, open threads, reusable patterns, and the current revision. If state is missing, it can run stateless and offer to create `.aha/state.yaml` at the end.
 
-Agent asks 3–5 questions. **You answer.** Agent emits `Task v0` and `Q&A`. Agent stops.
+## Modes
 
-### 2. Phase 2 — align-me
+- Redirect: for a quick single-step need, `/aha` names the right standalone skill and exits.
+- Full: ask, align, critique, optimize, handoff.
+- High-risk: full mode plus approval gate, tool-risk section, and owed debrief. Use for destructive, production, money, auth, external, public, or tool-executing work.
+- Learn: opt-in flag. Adds user-first-pass and recall prompts to a full run.
 
-Agent restates and reports Status.
+## Full cycle
 
-- **blocked-pending-answers** → answer open questions, ask agent to re-run phase 2
-- **ready-to-execute** → agent emits `Aligned brief` and stops
+### 1. Ask
 
-### 3. Phase 3 — critique-this
+Agent asks 3-5 typed questions with `type`, `why it matters`, `if A`, and `if B`. You answer. Before STOP, `/aha` writes `task.task_v0`, `questions`, `status: asking`, and `pending_user_action`.
 
-Agent critiques the aligned brief (not prose). Review H-severity items. Reply **continue** when ready.
+### 2. Align
 
-### 4–5. Phases 4–5
+Agent returns the ledger: restate, decisions, assumptions with evidence and would-change-if, unknowns, confidence with basis, and status.
 
-Agent runs optimize-prompt, then delivers the **AHA handoff packet** (800 words max).
+- `blocked-pending-answers`: answer the open inputs, then resume the align phase.
+- `ready-to-execute`: `/aha` writes `task.aligned_brief` and continues.
 
-### 6. Save the packet
+### 3. Critique
 
-Copy into ticket, doc, `HANDOFF.md`, or a new chat as the first message for the executing agent.
+Agent runs a premortem on the aligned brief. Review H-severity failures. Reply `continue` after the STOP gate. Before STOP, `/aha` writes critique output and `task.brief_v2`.
 
-## Example
+### 4. Optimize
+
+Agent rewrites the brief as a standalone prompt with role, constraints, output schema, worked example, and eval rubric.
+
+### 5. Handoff
+
+Agent emits:
+
+- Human packet under 800 words.
+- `handoff_contract` YAML with objective, non-goals, required context, stop conditions, run steps, and acceptance checks.
+- Mandatory `return_packet` YAML block for the executing agent to fill in.
+- `AHA delta: <what changed>`.
+
+## Write-before-STOP rule
+
+Every STOP writes first. State must include current status, `pending_user_action`, `last_touched_at`, and the artifact needed to resume. An abandoned run should resume from the last honest gate, not from chat memory.
+
+Every write bumps `state_revision`, re-reads `.aha/state.yaml`, and validates against `skills/aha/state-schema.md`. If the on-disk revision changed, `/aha` stops and asks for a merge decision instead of overwriting.
+
+## Post-run debrief
+
+After the executing agent finishes, paste the returned `return_packet` into `/aha` or run:
 
 ```
-/aha
-
-Task: Build an agent that summarizes support tickets before escalation.
-
-→ answer ask-me questions (audience, output format, data source)
-
-→ align-me returns ready-to-execute
-
-→ review critique, reply continue
-
-→ receive packet with Agent prompt + How to run this (novice)
+/aha debrief
 ```
+
+The debrief sets return-packet status, compares acceptance checks against the contract, computes `aha_delta`, and proposes at most one rule by default. It does not edit `AGENTS.md` or `CLAUDE.md` without approval.
+
+## Rule promotion
+
+Run:
+
+```
+/aha promote the rules
+```
+
+`/aha` shows target file, exact patch, source debrief, and rollback line. It writes only after approval. Promoted rules land under `## AHA-learned rules`.
+
+## Standalone quick checks
+
+- `/ask-me`: only typed questions.
+- `/align-me`: only the alignment ledger.
+- `/critique-this`: only the premortem.
+- `/optimize-prompt`: only the rewrite and eval rubric.
+- `/debrief`: only the retro step.
 
 ## Do not
 
-- Skip ask-me when the ask is still fuzzy
-- Run align-me Phase 2 in this workflow (optimize-prompt owns the rewrite)
-- Paste "see chat above" into the packet — context must be inline
-- Expect code execution in this workflow — alignment and handoff only
-
-## After the packet
-
-Use the **Agent prompt** section in a new Cursor or Claude chat to execute. For implementation planning or code, use your normal dev workflow; the main pipeline stops at the handoff packet.
-
-### 7. Post-run — debrief (optional, separate chat)
-
-When the executing agent is done (success, failure, or partial):
-
-```
-/debrief
-
-Packet: <paste handoff packet or Agent prompt section>
-What happened: <what the agent produced, errors, where it got stuck>
-```
-
-Captures what matched the plan, what broke, root causes, and one concrete change for the next handoff. Not part of phases 1–5.
-
-## Related
-
-- This kit takes a fuzzy ask through align-me only; deliverable is the packet, not code
-- Slash commands: `skills/SLASH-COMMANDS.md`
+- Skip a STOP gate in a full run.
+- Paste "see chat above" into the handoff packet.
+- Let an executing agent omit the `return_packet`.
+- Promote a rule without showing the exact patch and rollback.
+- Treat `.aha/state.yaml` as a committed public artifact.

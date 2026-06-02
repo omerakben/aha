@@ -10,6 +10,12 @@
 # Planning specs — local only, not shipped
 docs/superpowers/
 
+# Local research notes — not shipped to the public repo
+docs/GPT_PRO.md
+
 # Browser-capture artifacts
 .playwright-mcp/
 *.screenshot.png
+
+# Local Codex CLI config (personal workflow, not part of the published kit)
+.codex/

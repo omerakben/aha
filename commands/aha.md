@@ -1,11 +1,9 @@
 ---
 name: aha
-description: Run the AHA (Aligned Human–AI) pipeline on a fuzzy task — ask-me → align-me → critique-this → optimize-prompt → handoff packet.
+description: "AHA single door: run the full alignment cycle with private memory, or resume, debrief, or promote rules, for a fuzzy agentic ask."
 ---
 
-Use the `aha` skill to run the Aligned Human–AI alignment pipeline.
-
-Follow the five phases with their strict STOP gates exactly as defined in the `aha` skill: ask-me, align-me, critique-this, optimize-prompt, then the AHA handoff packet. Do not skip phases unless the user says abort. Do not run more than one phase per message where a STOP gate applies.
+Run the `aha` skill, the AHA single door. Follow its Instructions in `skills/aha/SKILL.md`: load `skills/aha/state-schema.md`, do a lightweight read of `.aha/state.yaml`, detect intent (new task, resume, debrief, or promote), then run the full cycle (ask, align, critique, optimize, handoff) with a write before every STOP gate, and end with the `AHA delta:` line. Run at most one phase per message where a STOP gate applies. Do not invent new commands: resume, debrief, and rule promotion are all handled inside this one command.
 
 Task:
 $ARGUMENTS

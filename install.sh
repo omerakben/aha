@@ -15,13 +15,14 @@ CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
 install_one() {
   local target_dir="$1"
   local name="$2"
-  local src="${SKILLS_SRC}/${name}/SKILL.md"
-  if [[ ! -f "${src}" ]]; then
-    echo "skip: missing ${src}" >&2
+  local src_dir="${SKILLS_SRC}/${name}"
+  local src_skill="${src_dir}/SKILL.md"
+  if [[ ! -f "${src_skill}" ]]; then
+    echo "skip: missing ${src_skill}" >&2
     return 0
   fi
   mkdir -p "${target_dir}/${name}"
-  cp "${src}" "${target_dir}/${name}/SKILL.md"
+  cp -R "${src_dir}/." "${target_dir}/${name}/"
 }
 
 install_to() {

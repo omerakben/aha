@@ -13,11 +13,13 @@ You ran an agent using an AHA handoff packet (or any structured prompt). The run
 
 - The original handoff packet (or the agent prompt section at minimum).
 - A short description of what the agent actually did — output produced, errors hit, where it got stuck.
+- A return packet.
 - (Optional) The agent's raw output or a transcript excerpt if the gap is subtle.
 
 ## Expected output
 
-Four sections: what matched, what broke, root causes (ranked), and one concrete change for the next run.
+Seven sections: what matched, what broke, root causes (ranked), return-packet check, AHA delta,
+proposed rules, and one concrete change for the next run.
 
 ## Instructions
 
@@ -49,6 +51,19 @@ Up to 5 items. For each:
 ## Root causes
 Ranked list, max 3. Each cause applies to one or more "what broke" items. Name the cause, not the symptom. "Missing input" is a cause. "Agent failed" is a symptom.
 
+## Return-packet check
+If a return_packet was supplied, set its status: complete | partial | missing | conflicting.
+A packet that claims no blockers while an acceptance check failed, or lists files_changed with
+no commands_run, is conflicting and becomes an H-severity item under "What broke".
+
+## AHA delta
+One line: the specific decision, missing input, approval gate, or validation check that changed
+because AHA ran. If none, say "no delta — this task did not need AHA."
+
+## Proposed rules
+Up to 1 by default. For each: the rule text, scope, and provenance (this session + the break it
+came from). Status is "proposed". Do not edit any instruction file here.
+
 ## One change for the next run
 One paragraph. The single edit to the handoff packet (or the process that produced it) that would have prevented the highest-severity break. Be specific: name the section, the line, what to add or change.
 
@@ -65,6 +80,13 @@ User input:
 
 > Packet: agent to triage failed webhook deliveries. In scope: classify failure type, suggest retry.
 > What happened: agent classified correctly but invented a retry URL that doesn't exist. Retries section was empty in the packet.
+> return_packet:
+>   status: complete
+>   files_changed: []
+>   commands_run: []
+>   acceptance_check_results:
+>     - "retry URL verified: fail; no policy source was supplied"
+>   blockers: []
 
 Expected output:
 
@@ -79,6 +101,15 @@ Expected output:
 ## Root causes
 1. Missing input: retry policy was listed as [SPECIFY: ...] but never filled in before the run.
 2. Output cap not enforced: the word "max" in the schema was not backed by a hard instruction.
+
+## Return-packet check
+Status: conflicting. The packet claims complete and lists no blockers, but the acceptance check failed because the retry policy source was missing.
+
+## AHA delta
+AHA should have added a stop condition: do not suggest retries until the retry policy excerpt is pasted.
+
+## Proposed rules
+1. Rule: Handoffs that request retries must include the retry policy excerpt or a stop condition. Scope: coding. Provenance: this session, missing retry policy break. Status: proposed.
 
 ## One change for the next run
 In the Inputs checklist, replace "[SPECIFY: retry policy excerpt]" with a required gate: "Do not start phase 4 until this item is pasted." The agent invented the URL because it had no data and no instruction to stop.

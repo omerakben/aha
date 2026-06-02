@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AHA — Aligned Human–AI</title>
-<meta name="description" content="A prompting kit that turns a fuzzy agentic ask into a cold-runnable agent prompt plus a scope TLDR. Six skills for Cursor and Claude Code." />
+<title>AHA - Aligned Human-AI</title>
+<meta name="description" content="AHA is a single-door prompting kit. /aha runs the full agent handoff cycle, remembers sessions in .aha/state.yaml, and keeps standalone skills for quick checks." />
 <meta name="color-scheme" content="dark" />
-<meta property="og:title" content="AHA — Aligned Human–AI" />
-<meta property="og:description" content="Turn a fuzzy agentic ask into a cold-runnable agent prompt, plus a scope a novice can run." />
+<meta property="og:title" content="AHA - Aligned Human-AI" />
+<meta property="og:description" content="/aha turns a fuzzy agentic ask into a handoff packet, contract, memory-backed debrief, and proposed rules." />
 <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d10'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='18' font-weight='700' fill='%23ffb454'%3E%3E_%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -209,11 +209,11 @@
 <main>
   <header class="hero">
     <div class="wrap">
-      <div class="eyebrow" data-rise style="animation-delay:.02s">aligned human–ai</div>
+      <div class="eyebrow" data-rise style="animation-delay:.02s">aligned human-ai</div>
       <h1 class="logo" data-rise style="animation-delay:.08s">AHA<span class="cursor">_</span></h1>
-      <div class="subtitle" data-rise style="animation-delay:.16s">A prompting kit with strict stop gates.</div>
+      <div class="subtitle" data-rise style="animation-delay:.16s">/aha runs the full cycle and remembers.</div>
       <p class="lede" data-rise style="animation-delay:.24s">
-        Turn a fuzzy agentic ask into a cold-runnable agent prompt — plus a scope TLDR a novice can run. Six skills for Cursor and Claude Code.
+        Turn a fuzzy agentic ask into typed questions, an alignment ledger, a premortem, a cold-runnable prompt, a handoff contract, and a return-packet debrief. Use the standalone skills when you only need a quick check.
       </p>
 
       <div class="term" data-rise style="animation-delay:.32s" aria-label="install commands">
@@ -239,31 +239,31 @@
 
   <section id="pipeline">
     <div class="wrap">
-      <h2 class="h-tag" data-reveal><span class="hash">##</span> pipeline</h2>
+      <h2 class="h-tag" data-reveal><span class="hash">##</span> cycle</h2>
       <div class="pipe">
         <div class="step" data-reveal>
           <div class="rail">1</div>
-          <div><span class="name">ask-me</span><span class="desc">3–5 ranked questions, each one where two answers change the plan.</span></div>
+          <div><span class="name">/aha</span><span class="desc">One command loads memory, detects resume or debrief intent, and starts the full cycle when the task is handoff-worthy.</span></div>
         </div>
         <div class="step" data-reveal>
           <div class="rail"><span class="arrow">↓</span></div>
-          <div><span class="name">align-me</span><span class="desc">Restate the task, surface assumptions, report confidence and status.</span></div>
+          <div><span class="name">ask</span><span class="desc">Typed questions with why it matters, if A, and if B. The run writes before it stops.</span></div>
         </div>
         <div class="step" data-reveal>
           <div class="rail"><span class="arrow">↓</span></div>
-          <div><span class="name">critique-this</span><span class="desc">Strengths, failures with fixes, and the single highest-leverage change.</span></div>
+          <div><span class="name">align</span><span class="desc">Ledger with restate, decisions, assumptions, unknowns, confidence basis, and status.</span></div>
         </div>
         <div class="step" data-reveal>
           <div class="rail"><span class="arrow">↓</span></div>
-          <div><span class="name">optimize-prompt</span><span class="desc">Rewrite the brief as a standalone prompt a cold agent can run.</span></div>
+          <div><span class="name">critique</span><span class="desc">Premortem on execution failure, missing evidence, unsafe assumptions, and tool risks.</span></div>
         </div>
         <div class="step" data-reveal>
           <div class="rail"><span class="arrow">↓</span></div>
-          <div><span class="name">handoff packet</span><span class="desc">Scope, the prompt, inputs, run steps, risks. One document under 800 words.</span></div>
+          <div><span class="name">optimize + handoff</span><span class="desc">Standalone prompt, eval rubric, human packet, handoff_contract YAML, and required return_packet block.</span></div>
         </div>
         <div class="step loop" data-reveal>
           <div class="rail"><span class="arrow">↻</span></div>
-          <div><span class="name">debrief</span> <span class="tag">post-run</span><span class="desc">Packet versus reality, and one concrete change for the next run.</span></div>
+          <div><span class="name">debrief</span> <span class="tag">post-run</span><span class="desc">Packet versus return packet, AHA delta, and proposed rules. Promotion still needs approval.</span></div>
         </div>
       </div>
     </div>
@@ -275,19 +275,19 @@
       <div class="why">
         <div class="why-item" data-reveal>
           <span class="mark">▸</span>
-          <div><b>Strict stop gates.</b> <span>The model asks, aligns, and critiques before it writes. No skipping ahead.</span></div>
+          <div><b>Strict stop gates.</b> <span>The model asks, aligns, and critiques before handoff. Each STOP writes state first.</span></div>
         </div>
         <div class="why-item" data-reveal>
           <span class="mark">▸</span>
-          <div><b>No secrets.</b> <span>Skills use <code>[SPECIFY: ...]</code> placeholders and never invent tenant facts, repo URLs, or tool names.</span></div>
+          <div><b>Private memory.</b> <span><code>.aha/state.yaml</code> tracks sessions, contracts, return packets, and proposed rules. <code>.aha/</code> is gitignored by default.</span></div>
         </div>
         <div class="why-item" data-reveal>
           <span class="mark">▸</span>
-          <div><b>Runs cold.</b> <span>The packet's agent prompt executes in a fresh chat with zero prior context.</span></div>
+          <div><b>Agent-to-agent contract.</b> <span>The generated prompt requires a <code>return_packet</code> so the debrief can compare acceptance checks against reality.</span></div>
         </div>
         <div class="why-item" data-reveal>
           <span class="mark">▸</span>
-          <div><b>Six skills, MIT, two editors.</b> <span>One install for Cursor and Claude Code.</span></div>
+          <div><b>Quick checks remain.</b> <span>Use <code>/ask-me</code>, <code>/align-me</code>, <code>/critique-this</code>, <code>/optimize-prompt</code>, or <code>/debrief</code> when one step is enough.</span></div>
         </div>
       </div>
     </div>
@@ -307,10 +307,10 @@
         <button class="copy" type="button" aria-label="Copy usage example">copy</button>
       </div>
       <ol class="qs-steps" data-reveal>
-        <li>Answer the phase-1 questions.</li>
-        <li>Reply <code>continue</code> after the critique.</li>
-        <li>Copy the packet into a ticket or a new agent chat.</li>
-        <li>After the run, <code>/debrief</code> with the packet and what happened.</li>
+        <li>Run <code>/aha</code>. If the task is small, it redirects to the right quick check.</li>
+        <li>Answer typed questions, then reply <code>continue</code> after the premortem STOP gate.</li>
+        <li>Hand the packet to the executing agent and require the filled <code>return_packet</code>.</li>
+        <li>Paste the return packet into <code>/aha</code> for debrief and rule proposals.</li>
       </ol>
     </div>
   </section>
@@ -319,7 +319,7 @@
 <footer>
   <div class="wrap line">
     <span class="brand">&gt;<span class="b-accent">_</span> aha</span>
-    <span class="sep">·</span><span>Aligned Human–AI</span>
+    <span class="sep">·</span><span>Aligned Human-AI</span>
     <span class="sep">·</span><a href="https://github.com/omerakben/aha" target="_blank" rel="noopener">github.com/omerakben/aha</a>
     <span class="sep">·</span><span>MIT</span>
     <span class="sep">·</span><span>Omer Akben · 2026</span>
