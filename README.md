@@ -34,6 +34,17 @@ The five standalone skills are still first-class quick checks:
                                 /aha debrief
 ```
 
+## Evaluation
+
+AHA was A/B tested against building with no alignment layer, on the same model. The full evaluation and a production case study are on the [`experiment/aha-ab-test`](https://github.com/omerakben/aha/tree/experiment/aha-ab-test/Repos/ab-aha-vs-bare-2026-06-02) branch.
+
+What it found:
+
+- On tiny one-shot tasks the alignment layer is overhead. The kit redirects those to a standalone skill instead of a full run.
+- On large multi-layer repos alignment pays for itself: less blind exploration, fewer wrong paths, and an acceptance-criteria contract the executor cannot shortcut. In a production case on a large Playwright test suite, an AHA cross-model pipeline ran about 30 percent cheaper than building direct and produced better tests, including catching a false-positive test the direct run shipped.
+
+The [cross-model handoff](docs/orchestrator.md#cross-model-handoff) pattern documents the routing that made that work.
+
 ## Install
 
 ### Claude Code plugin
