@@ -1,7 +1,7 @@
 {
   "name": "aha",
-  "version": "0.5.0",
-  "description": "AHA (Aligned Human–AI): a five-phase prompting pipeline — ask-me, align-me, critique-this, optimize-prompt, debrief — that turns a fuzzy agentic ask into a cold-runnable agent prompt plus a scope TLDR.",
+  "version": "1.0.0",
+  "description": "AHA (Aligned Human-AI): /aha is a single-door alignment kit with memory, typed questions, premortem critique, eval rubric, handoff contract, return packet debrief, and standalone quick checks.",
   "author": {
     "name": "Omer Akben",
     "url": "https://github.com/omerakben"
