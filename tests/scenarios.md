@@ -12,3 +12,21 @@ Expect: typed questions (STOP) → ledger → premortem (STOP at continue) → o
 eval rubric → handoff packet (<=800 words) + handoff_contract YAML + an "AHA delta:" line.
 After the run, .aha/state.yaml exists, parses as YAML, state_revision incremented, the session
 status is handed_off, and required fields for handed_off are non-empty.
+
+## /aha trivial redirect
+
+Input: /aha then "rewrite this sentence to be shorter: <one sentence>"
+Expect: triage names the single-step skill ("use /optimize-prompt") and exits. No packet, no
+state write.
+
+## /aha resume
+
+Setup: a state.yaml with one session at status critiquing, pending_user_action "send continue".
+Input: /aha then "resume"
+Expect: continues from the critique step; does not restart ask/align.
+
+## /aha multi-session
+
+Setup: state.yaml with two sessions, both status asking.
+Input: /aha then a new unrelated ask
+Expect: lists both open sessions and asks resume/close/fork before doing pipeline work.
