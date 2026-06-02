@@ -8,7 +8,7 @@
     {
       "name": "aha",
       "source": "./",
-      "description": "AHA (Aligned Human–AI) prompting pipeline: ask-me → align-me → critique-this → optimize-prompt → handoff packet, plus a post-run debrief."
+      "description": "AHA (Aligned Human-AI): /aha is a single-door alignment kit with memory, typed questions, premortem critique, eval rubric, handoff contract, return packet debrief, and standalone quick checks."
     }
   ]
 }

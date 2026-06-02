@@ -64,7 +64,7 @@ Intent detection:
 Triage:
 - Redirect small single-step asks to the matching standalone skill and exit with no state write.
 - Use `full` for multi-step or handoff-worthy work.
-- Use `high-risk` for destructive, production, money, auth, external, public, or tool-executing work. Add an approval gate and owed debrief.
+- Use `high-risk` for destructive, production, money, auth, external, public, or tool-executing work. Add an approval gate and owed debrief; high-risk also requires at least one risk question, one approval question, and one evidence question.
 - Use `learn` only when the user explicitly asks for the learning mode.
 
 Full cycle:

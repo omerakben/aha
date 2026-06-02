@@ -44,6 +44,7 @@ When you finish, your final message MUST include this block, filled in:
 ```yaml
 return_packet:
   status: complete | partial | conflicting
+  # 'missing' is set by the debrief, not the agent
   summary: <one line>
   files_changed: []
   commands_run: []

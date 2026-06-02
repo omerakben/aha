@@ -64,7 +64,8 @@ after ask, after align if blocked, and after critique. Before each STOP, write s
 current status, `pending_user_action`, `last_touched_at`, and the artifact needed to resume.
 
 high-risk adds an explicit approval gate before the executable prompt and a tool-risk section,
-and flags a debrief as owed.
+and flags a debrief as owed; high-risk also requires at least one risk question, one approval
+question, and one evidence question.
 
 ### Session end (write + validate)
 
