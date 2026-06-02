@@ -30,6 +30,9 @@ Output format:
 3 items. For each: one specific strength, with a quoted phrase or cited section. No generic praise.
 
 ## Where this fails
+Scope the critique to execution failure, not wording: failure modes, missing evidence, unsafe
+assumptions, and tool risks. Each item is something that would make a real agent run go wrong.
+
 3 items. For each:
 - The problem (one sentence)
 - A concrete fix (one sentence)
