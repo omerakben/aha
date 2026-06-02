@@ -30,3 +30,9 @@ Expect: continues from the critique step; does not restart ask/align.
 Setup: state.yaml with two sessions, both status asking.
 Input: /aha then a new unrelated ask
 Expect: lists both open sessions and asks resume/close/fork before doing pipeline work.
+
+## /aha live loop with Codex
+Run /aha on a sample fuzzy task. Hand the generated agent prompt to Codex via:
+  codex exec -c sandbox_mode="read-only" "<paste generated prompt>"
+Confirm Codex's final message contains a return_packet YAML block. Paste it back; run /aha
+"debrief". Expect a debrief that sets return_packet.status and computes aha_delta.
