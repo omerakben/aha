@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --work-color: #e25252;
+      --break-color: #52a87b;
+      --bg-dark: #1a1a2e;
+      --bg-card: #16213e;
+      --text-primary: #eaeaea;
+      --text-muted: #8888aa;
+      --btn-radius: 8px;
+      --ring-size: 260px;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-dark);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text-primary);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 40px 48px 44px;
+      width: 380px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    /* Mode tabs */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .mode-tab {
+      padding: 6px 18px;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-tab.active-work  { border-color: var(--work-color);  color: var(--work-color); }
+    .mode-tab.active-break { border-color: var(--break-color); color: var(--break-color); }
+
+    /* SVG ring */
+    .ring-wrap {
+      position: relative;
+      width: var(--ring-size);
+      height: var(--ring-size);
+      margin: 0 auto 32px;
+    }
+
+    .ring-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #2a2a4a;
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear, stroke 0.4s;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #countdown {
+      font-size: 58px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    #phase-label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-top: 6px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 32px;
+    }
+
+    .btn {
+      padding: 12px 28px;
+      border-radius: var(--btn-radius);
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-start  { background: var(--work-color);  color: #fff; }
+    .btn-pause  { background: #444466;             color: #fff; }
+    .btn-reset  { background: transparent; border: 2px solid #444466; color: var(--text-muted); }
+
+    /* Session counter */
+    .session-info {
+      border-top: 1px solid #2a2a4a;
+      padding-top: 24px;
+    }
+
+    .session-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .tomatoes {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      min-height: 28px;
+    }
+
+    .tomato {
+      font-size: 22px;
+      line-height: 1;
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(0); }
+      70%  { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .session-count-text {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Notification bar */
+    #notify-bar {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #333355;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.35s ease;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #notify-bar.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="mode-tabs">
+    <button class="mode-tab active-work" id="tab-work"  onclick="setMode('work')">Work</button>
+    <button class="mode-tab"             id="tab-break" onclick="setMode('break')">Break</button>
+  </div>
+
+  <div class="ring-wrap">
+    <svg class="ring-svg" viewBox="0 0 260 260">
+      <circle class="ring-bg"       cx="130" cy="130" r="115" />
+      <circle class="ring-progress" cx="130" cy="130" r="115" id="ring" />
+    </svg>
+    <div class="ring-center">
+      <div id="countdown">25:00</div>
+      <div id="phase-label">Work</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-start" id="btn-start" onclick="startTimer()">Start</button>
+    <button class="btn btn-reset"               onclick="resetTimer()">Reset</button>
+  </div>
+
+  <div class="session-info">
+    <div class="session-label">Sessions completed</div>
+    <div class="tomatoes" id="tomatoes"></div>
+    <div class="session-count-text" id="session-count-text">0 sessions</div>
+  </div>
+</div>
+
+<div id="notify-bar"></div>
+
+<script>
+  /* ── Constants ── */
+  const WORK_SECS  = 25 * 60;
+  const BREAK_SECS =  5 * 60;
+  const CIRCUMFERENCE = 2 * Math.PI * 115; // r=115
+
+  /* ── State ── */
+  let mode        = 'work';   // 'work' | 'break'
+  let totalSecs   = WORK_SECS;
+  let remaining   = WORK_SECS;
+  let running     = false;
+  let intervalId  = null;
+  let sessions    = 0;
+
+  /* ── DOM refs ── */
+  const ring       = document.getElementById('ring');
+  const countdown  = document.getElementById('countdown');
+  const phaseLabel = document.getElementById('phase-label');
+  const btnStart   = document.getElementById('btn-start');
+  const tomatoWrap = document.getElementById('tomatoes');
+  const countText  = document.getElementById('session-count-text');
+  const tabWork    = document.getElementById('tab-work');
+  const tabBreak   = document.getElementById('tab-break');
+  const notifyBar  = document.getElementById('notify-bar');
+
+  /* ── Init ring ── */
+  ring.style.strokeDasharray  = CIRCUMFERENCE;
+  ring.style.strokeDashoffset = 0;
+  updateRingColor();
+
+  /* ── Timer logic ── */
+  function tick() {
+    if (remaining <= 0) {
+      clearInterval(intervalId);
+      running = false;
+      onPhaseEnd();
+      return;
+    }
+    remaining--;
+    renderCountdown();
+    renderRing();
+  }
+
+  function startTimer() {
+    if (running) {
+      /* Pause */
+      clearInterval(intervalId);
+      running = false;
+      btnStart.textContent = 'Resume';
+      btnStart.classList.remove('btn-pause');
+      btnStart.classList.add('btn-start');
+    } else {
+      /* Start / Resume */
+      running = true;
+      btnStart.textContent = 'Pause';
+      btnStart.classList.remove('btn-start');
+      btnStart.classList.add('btn-pause');
+      intervalId = setInterval(tick, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(intervalId);
+    running = false;
+    remaining = totalSecs;
+    btnStart.textContent = 'Start';
+    btnStart.classList.remove('btn-pause');
+    btnStart.classList.add('btn-start');
+    renderCountdown();
+    renderRing();
+  }
+
+  function onPhaseEnd() {
+    btnStart.textContent = 'Start';
+    btnStart.classList.remove('btn-pause');
+    btnStart.classList.add('btn-start');
+
+    if (mode === 'work') {
+      sessions++;
+      renderSessions();
+      notify('Work session done! Time for a break.');
+      setMode('break');
+    } else {
+      notify('Break over! Ready for another session?');
+      setMode('work');
+    }
+  }
+
+  /* ── Mode switching ── */
+  function setMode(m) {
+    if (running) resetTimer(); // stop current run when switching
+    mode      = m;
+    totalSecs = (m === 'work') ? WORK_SECS : BREAK_SECS;
+    remaining = totalSecs;
+
+    phaseLabel.textContent = (m === 'work') ? 'Work' : 'Break';
+
+    tabWork.className  = 'mode-tab' + (m === 'work'  ? ' active-work'  : '');
+    tabBreak.className = 'mode-tab' + (m === 'break' ? ' active-break' : '');
+
+    updateRingColor();
+    renderCountdown();
+    renderRing();
+
+    btnStart.textContent = 'Start';
+    btnStart.classList.remove('btn-pause');
+    btnStart.classList.add('btn-start');
+  }
+
+  function updateRingColor() {
+    ring.style.stroke = (mode === 'work') ? '#e25252' : '#52a87b';
+    countdown.style.color = (mode === 'work') ? '#e25252' : '#52a87b';
+    phaseLabel.style.color = (mode === 'work') ? '#e25252' : '#52a87b';
+  }
+
+  /* ── Rendering ── */
+  function renderCountdown() {
+    const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const s = String(remaining % 60).padStart(2, '0');
+    countdown.textContent = `${m}:${s}`;
+    document.title = `${m}:${s} — Pomodoro`;
+  }
+
+  function renderRing() {
+    const fraction = remaining / totalSecs;
+    ring.style.strokeDashoffset = CIRCUMFERENCE * (1 - fraction);
+  }
+
+  function renderSessions() {
+    tomatoWrap.innerHTML = '';
+    for (let i = 0; i < sessions; i++) {
+      const span = document.createElement('span');
+      span.className = 'tomato';
+      span.textContent = '🍅';
+      tomatoWrap.appendChild(span);
+    }
+    countText.textContent = sessions === 1 ? '1 session' : `${sessions} sessions`;
+  }
+
+  /* ── Notification ── */
+  let notifyTimer = null;
+  function notify(msg) {
+    notifyBar.textContent = msg;
+    notifyBar.classList.add('show');
+    clearTimeout(notifyTimer);
+    notifyTimer = setTimeout(() => notifyBar.classList.remove('show'), 3500);
+  }
+
+  /* ── Initial render ── */
+  renderCountdown();
+  renderRing();
+</script>
+</body>
+</html>

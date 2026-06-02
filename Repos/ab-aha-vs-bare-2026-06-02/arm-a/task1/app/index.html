@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #1a1a2e;
+      --text: #e0e0e0;
+      --accent: #00d4aa;
+      --accent-dim: #009e7e;
+      --btn-bg: #2a2a4e;
+      --btn-hover: #3a3a6e;
+      --ring-track: #2a2a4e;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+
+    /* --- SVG ring --- */
+    .ring-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 360px) {
+      .ring-wrap {
+        width: 220px;
+        height: 220px;
+      }
+    }
+
+    .ring-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--ring-track);
+      stroke-width: 10;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s linear, stroke 0.4s;
+    }
+
+    .ring-progress.break {
+      stroke: #7c6fff;
+    }
+
+    .ring-center {
+      position: relative;
+      text-align: center;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .time-display {
+      font-size: 3.25rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    @media (max-width: 360px) {
+      .time-display {
+        font-size: 2.6rem;
+      }
+    }
+
+    .phase-label {
+      margin-top: 0.35rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    /* --- Controls --- */
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .btn-main {
+      background-color: var(--accent);
+      color: var(--bg);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.65rem 2rem;
+      border-radius: 999px;
+      transition: background-color 0.2s, transform 0.1s;
+      min-width: 110px;
+    }
+
+    .btn-main:hover {
+      background-color: var(--accent-dim);
+    }
+
+    .btn-main:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      background-color: var(--btn-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.65rem 1.5rem;
+      border-radius: 999px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* --- Session counter --- */
+    .session-row {
+      font-size: 0.95rem;
+      color: var(--text);
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .btn-reset-sessions {
+      background: none;
+      border: 1px solid rgba(224,224,224,0.3);
+      color: var(--text);
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .btn-reset-sessions:hover {
+      opacity: 1;
+    }
+
+    /* --- Mute toggle --- */
+    .mute-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      opacity: 0.65;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mute-row:hover {
+      opacity: 1;
+    }
+
+    .mute-icon {
+      font-size: 1rem;
+    }
+
+    /* --- Cycle indicator dots --- */
+    .cycle-dots {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--btn-bg);
+      border: 1.5px solid rgba(0,212,170,0.3);
+      transition: background-color 0.3s;
+    }
+
+    .dot.done {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dot.active {
+      background-color: transparent;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,212,170,0.25);
+    }
+  </style>
+</head>
+<body>
+  <h1>Pomodoro</h1>
+
+  <div class="ring-wrap">
+    <svg class="ring-svg" viewBox="0 0 280 280" id="ringSvg">
+      <circle class="ring-track" cx="140" cy="140" r="125" />
+      <circle class="ring-progress" id="ringProgress" cx="140" cy="140" r="125" />
+    </svg>
+    <div class="ring-center">
+      <div class="time-display" id="timeDisplay">25:00</div>
+      <div class="phase-label" id="phaseLabel">Work</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-main" id="btnStartPause">Start</button>
+    <button class="btn-secondary" id="btnReset">Reset</button>
+  </div>
+
+  <div class="session-row">
+    <span id="sessionText">Sessions completed: 0</span>
+    <button class="btn-reset-sessions" id="btnResetSessions">Reset sessions</button>
+  </div>
+
+  <div class="mute-row" id="muteRow" role="button" tabindex="0" aria-label="Toggle mute">
+    <span class="mute-icon" id="muteIcon">🔔</span>
+    <span id="muteLabel">Sound on</span>
+  </div>
+
+  <div class="cycle-dots" id="cycleDots">
+    <div class="dot" id="dot0"></div>
+    <div class="dot" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+    <div class="dot" id="dot3"></div>
+  </div>
+
+  <script>
+    // ─── Constants ───────────────────────────────────────────────────────────
+    const PHASES = [
+      { key: 'work',        label: 'Work',        duration: 25 * 60 },
+      { key: 'short_break', label: 'Short break', duration:  5 * 60 },
+      { key: 'work',        label: 'Work',        duration: 25 * 60 },
+      { key: 'short_break', label: 'Short break', duration:  5 * 60 },
+      { key: 'work',        label: 'Work',        duration: 25 * 60 },
+      { key: 'short_break', label: 'Short break', duration:  5 * 60 },
+      { key: 'work',        label: 'Work',        duration: 25 * 60 },
+      { key: 'long_break',  label: 'Long break',  duration: 15 * 60 },
+    ];
+
+    // ─── State ───────────────────────────────────────────────────────────────
+    let phaseIndex  = 0;      // 0-7 index into PHASES
+    let remaining   = PHASES[0].duration;
+    let running     = false;
+    let sessions    = 0;
+    let muted       = false;
+    let intervalId  = null;
+    let audioCtx    = null;
+
+    // ─── DOM refs ────────────────────────────────────────────────────────────
+    const timeDisplay   = document.getElementById('timeDisplay');
+    const phaseLabel    = document.getElementById('phaseLabel');
+    const ringProgress  = document.getElementById('ringProgress');
+    const btnStartPause = document.getElementById('btnStartPause');
+    const btnReset      = document.getElementById('btnReset');
+    const sessionText   = document.getElementById('sessionText');
+    const btnResetSessions = document.getElementById('btnResetSessions');
+    const muteRow       = document.getElementById('muteRow');
+    const muteIcon      = document.getElementById('muteIcon');
+    const muteLabel     = document.getElementById('muteLabel');
+    const dots          = [0,1,2,3].map(i => document.getElementById('dot' + i));
+
+    // SVG ring geometry
+    const RADIUS        = 125;
+    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+    ringProgress.style.strokeDasharray = CIRCUMFERENCE;
+
+    // ─── Helpers ─────────────────────────────────────────────────────────────
+    function phaseDuration(idx) {
+      return PHASES[idx].duration;
+    }
+
+    function phaseKey(idx) {
+      return PHASES[idx].key;
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60).toString().padStart(2, '0');
+      const s = (secs % 60).toString().padStart(2, '0');
+      return m + ':' + s;
+    }
+
+    // ─── Audio ───────────────────────────────────────────────────────────────
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    async function playTone() {
+      if (muted || !audioCtx) return;
+      await audioCtx.resume();
+      const beepCount = 3;
+      const beepDuration = 0.25;
+      const beepGap = 0.15;
+      const now = audioCtx.currentTime;
+      for (let i = 0; i < beepCount; i++) {
+        const t = now + i * (beepDuration + beepGap);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, t);
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + beepDuration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + beepDuration);
+      }
+    }
+
+    // ─── Render ──────────────────────────────────────────────────────────────
+    function render() {
+      const phase = PHASES[phaseIndex];
+      const total = phaseDuration(phaseIndex);
+      const elapsed = total - remaining;
+      const fraction = remaining / total;
+
+      // Time display
+      timeDisplay.textContent = formatTime(remaining);
+
+      // Phase label
+      phaseLabel.textContent = phase.label;
+
+      // Ring
+      const offset = CIRCUMFERENCE * (1 - fraction);
+      ringProgress.style.strokeDashoffset = offset;
+      if (phase.key === 'work') {
+        ringProgress.classList.remove('break');
+      } else {
+        ringProgress.classList.add('break');
+      }
+
+      // Start/Pause button
+      btnStartPause.textContent = running ? 'Pause' : 'Start';
+
+      // Session counter
+      sessionText.textContent = 'Sessions completed: ' + sessions;
+
+      // Cycle dots — show progress within the 4-work-session cycle
+      // Work sessions occupy PHASES indices 0, 2, 4, 6
+      // We want dot i to be "done" if we've passed that work session already
+      // work session 0 = phaseIndex > 0 or (phaseIndex >= 0 and it's done)
+      // Simplest approach: count how many work sessions done in current cycle
+      // phaseIndex 0 = work #1 in progress
+      // phaseIndex 1 = short break (work #1 done)
+      // phaseIndex 2 = work #2 in progress
+      // phaseIndex 3 = short break (work #2 done)
+      // phaseIndex 4 = work #3 in progress
+      // phaseIndex 5 = short break (work #3 done)
+      // phaseIndex 6 = work #4 in progress
+      // phaseIndex 7 = long break (work #4 done)
+      const worksDone = Math.floor(phaseIndex / 2); // 0-3 work sessions completed in cycle
+      for (let i = 0; i < 4; i++) {
+        dots[i].classList.remove('done', 'active');
+        if (i < worksDone) {
+          dots[i].classList.add('done');
+        } else if (i === worksDone && phase.key === 'work') {
+          dots[i].classList.add('active');
+        }
+      }
+
+      // Mute UI
+      muteIcon.textContent = muted ? '🔇' : '🔔';
+      muteLabel.textContent = muted ? 'Sound off' : 'Sound on';
+    }
+
+    // ─── Persistence ─────────────────────────────────────────────────────────
+    function save() {
+      localStorage.setItem('pomo_sessions',   String(sessions));
+      localStorage.setItem('pomo_phase',      phaseKey(phaseIndex));
+      localStorage.setItem('pomo_phase_index', String(phaseIndex));
+      localStorage.setItem('pomo_remaining',  String(remaining));
+      localStorage.setItem('pomo_running',    String(running));
+      localStorage.setItem('pomo_saved_at',   String(Date.now()));
+      localStorage.setItem('pomo_muted',      String(muted));
+    }
+
+    function load() {
+      const savedAt  = parseInt(localStorage.getItem('pomo_saved_at') || '0', 10);
+      const savedIdx = parseInt(localStorage.getItem('pomo_phase_index') || '0', 10);
+      const savedRem = parseInt(localStorage.getItem('pomo_remaining') || String(PHASES[0].duration), 10);
+      const savedSess= parseInt(localStorage.getItem('pomo_sessions') || '0', 10);
+      const savedMute= localStorage.getItem('pomo_muted') === 'true';
+
+      sessions = isNaN(savedSess) ? 0 : savedSess;
+      muted    = savedMute;
+
+      let idx = (isNaN(savedIdx) || savedIdx < 0 || savedIdx > 7) ? 0 : savedIdx;
+      let rem = (isNaN(savedRem) || savedRem < 0) ? phaseDuration(idx) : savedRem;
+
+      if (savedAt) {
+        let elapsed = Math.floor((Date.now() - savedAt) / 1000);
+        rem -= elapsed;
+
+        // Advance phases while time deficit remains
+        while (rem <= 0) {
+          // The current phase just completed
+          if (phaseKey(idx) === 'work') {
+            sessions += 1;
+          }
+          idx = (idx + 1) % PHASES.length;
+          rem += phaseDuration(idx);
+        }
+      }
+
+      phaseIndex = idx;
+      remaining  = Math.max(0, rem);
+      running    = false; // never auto-start on load
+    }
+
+    // ─── Timer logic ─────────────────────────────────────────────────────────
+    function tick() {
+      if (!running) return;
+      remaining -= 1;
+      if (remaining <= 0) {
+        remaining = 0;
+        // Phase complete
+        if (phaseKey(phaseIndex) === 'work') {
+          sessions += 1;
+        }
+        phaseIndex = (phaseIndex + 1) % PHASES.length;
+        remaining  = phaseDuration(phaseIndex);
+        save();
+        render();
+        playTone();
+      } else {
+        save();
+        render();
+      }
+    }
+
+    function startTimer() {
+      if (intervalId) clearInterval(intervalId);
+      intervalId = setInterval(tick, 1000);
+    }
+
+    function stopTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    // ─── Button handlers ─────────────────────────────────────────────────────
+    btnStartPause.addEventListener('click', function () {
+      initAudio();
+      running = !running;
+      if (running) {
+        startTimer();
+      } else {
+        stopTimer();
+      }
+      save();
+      render();
+    });
+
+    btnReset.addEventListener('click', function () {
+      stopTimer();
+      running   = false;
+      remaining = phaseDuration(phaseIndex); // full duration, same phase
+      save();
+      render();
+    });
+
+    btnResetSessions.addEventListener('click', function () {
+      if (window.confirm('Reset session counter to zero?')) {
+        sessions = 0;
+        save();
+        render();
+      }
+    });
+
+    muteRow.addEventListener('click', function () {
+      initAudio();
+      muted = !muted;
+      save();
+      render();
+    });
+
+    muteRow.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        muteRow.click();
+      }
+    });
+
+    // ─── Boot ─────────────────────────────────────────────────────────────────
+    load();
+    render();
+  </script>
+</body>
+</html>

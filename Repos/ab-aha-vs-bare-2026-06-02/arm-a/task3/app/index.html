@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tip & Bill Splitter</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --border: #d1d1d6;
+      --border-focus: #007aff;
+      --text: #1c1c1e;
+      --text-secondary: #6e6e73;
+      --error: #ff3b30;
+      --accent: #007aff;
+      --accent-text: #ffffff;
+      --chip-bg: #e5e5ea;
+      --chip-active-bg: #007aff;
+      --chip-active-text: #ffffff;
+      --output-bg: #f0f6ff;
+      --output-border: #c7d9f5;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 480px;
+      padding: 32px 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .prefix,
+    .suffix {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .prefix {
+      left: 12px;
+    }
+
+    .suffix {
+      right: 12px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--border-focus);
+    }
+
+    input.has-prefix {
+      padding-left: 28px;
+    }
+
+    input.has-suffix {
+      padding-right: 32px;
+    }
+
+    input.error {
+      border-color: var(--error);
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 5px;
+      font-size: 0.8125rem;
+      color: var(--error);
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Preset tip chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: var(--chip-bg);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      user-select: none;
+    }
+
+    .chip:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    .chip.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+    }
+
+    /* Output section */
+    .output {
+      margin-top: 28px;
+      border-radius: var(--radius);
+      background: var(--output-bg);
+      border: 1.5px solid var(--output-border);
+      padding: 24px 20px;
+      display: none;
+    }
+
+    .output.visible {
+      display: block;
+    }
+
+    .output-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 8px 0;
+    }
+
+    .output-row + .output-row {
+      border-top: 1px solid var(--output-border);
+    }
+
+    .output-label {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .output-value {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .output-row.highlight .output-label {
+      color: var(--accent);
+    }
+
+    .output-row.highlight .output-value {
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--output-border);
+      margin: 4px 0;
+    }
+
+    @media (max-width: 400px) {
+      .card {
+        padding: 24px 18px;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tip &amp; Bill Splitter</h1>
+
+    <!-- Bill Amount -->
+    <div class="field">
+      <label for="bill">Bill amount</label>
+      <div class="input-wrap">
+        <span class="prefix">$</span>
+        <input
+          type="number"
+          id="bill"
+          class="has-prefix"
+          placeholder="0.00"
+          min="0.01"
+          step="0.01"
+          inputmode="decimal"
+          autocomplete="off"
+        />
+      </div>
+      <div class="error-msg" id="bill-error">Enter a bill amount between $0.01 and $999,999.99.</div>
+    </div>
+
+    <!-- Tip Percentage -->
+    <div class="field">
+      <label>Tip</label>
+      <div class="chips" role="group" aria-label="Preset tip percentages">
+        <button type="button" class="chip" data-tip="15">15%</button>
+        <button type="button" class="chip" data-tip="18">18%</button>
+        <button type="button" class="chip" data-tip="20">20%</button>
+        <button type="button" class="chip" data-tip="25">25%</button>
+      </div>
+      <div class="input-wrap">
+        <input
+          type="number"
+          id="tip"
+          class="has-suffix"
+          placeholder="0"
+          min="0"
+          step="any"
+          inputmode="decimal"
+          autocomplete="off"
+        />
+        <span class="suffix">%</span>
+      </div>
+      <div class="error-msg" id="tip-error">Enter a tip percentage of 0 or more.</div>
+    </div>
+
+    <!-- Number of People -->
+    <div class="field">
+      <label for="people">Number of people</label>
+      <div class="input-wrap">
+        <input
+          type="number"
+          id="people"
+          placeholder="1"
+          min="1"
+          max="100"
+          step="1"
+          inputmode="numeric"
+          autocomplete="off"
+        />
+      </div>
+      <div class="error-msg" id="people-error">Enter a whole number between 1 and 100.</div>
+    </div>
+
+    <!-- Output -->
+    <div class="output" id="output" aria-live="polite">
+      <div class="output-row">
+        <span class="output-label">Tip amount</span>
+        <span class="output-value" id="out-tip">—</span>
+      </div>
+      <div class="output-row">
+        <span class="output-label">Total</span>
+        <span class="output-value" id="out-total">—</span>
+      </div>
+      <div class="output-row highlight">
+        <span class="output-label" id="out-per-label">Each person pays</span>
+        <span class="output-value" id="out-per">—</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var billInput   = document.getElementById('bill');
+      var tipInput    = document.getElementById('tip');
+      var peopleInput = document.getElementById('people');
+      var billError   = document.getElementById('bill-error');
+      var tipError    = document.getElementById('tip-error');
+      var peopleError = document.getElementById('people-error');
+      var output      = document.getElementById('output');
+      var outTip      = document.getElementById('out-tip');
+      var outTotal    = document.getElementById('out-total');
+      var outPerLabel = document.getElementById('out-per-label');
+      var outPer      = document.getElementById('out-per');
+      var chips       = document.querySelectorAll('.chip');
+
+      // Chip click handler
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var val = chip.getAttribute('data-tip');
+          tipInput.value = val;
+          setActiveChip(val);
+          calc();
+        });
+      });
+
+      // Tip input change — deactivate chips if no longer matching a preset
+      tipInput.addEventListener('input', function () {
+        syncChips();
+        calc();
+      });
+
+      billInput.addEventListener('input', calc);
+      peopleInput.addEventListener('input', calc);
+
+      function setActiveChip(val) {
+        chips.forEach(function (c) {
+          c.classList.toggle('active', c.getAttribute('data-tip') === String(val));
+        });
+      }
+
+      function syncChips() {
+        var current = tipInput.value.trim();
+        var matched = false;
+        chips.forEach(function (c) {
+          if (c.getAttribute('data-tip') === current) {
+            matched = true;
+            c.classList.add('active');
+          } else {
+            c.classList.remove('active');
+          }
+        });
+        if (!matched) {
+          chips.forEach(function (c) { c.classList.remove('active'); });
+        }
+      }
+
+      function formatMoney(cents) {
+        var dollars = Math.floor(cents / 100);
+        var pennies = cents % 100;
+        return '$' + dollars.toString() + '.' + (pennies < 10 ? '0' : '') + pennies.toString();
+      }
+
+      function showError(el, inputEl) {
+        el.classList.add('visible');
+        inputEl.classList.add('error');
+      }
+
+      function clearError(el, inputEl) {
+        el.classList.remove('visible');
+        inputEl.classList.remove('error');
+      }
+
+      function clearOutput() {
+        output.classList.remove('visible');
+        outTip.textContent   = '—';
+        outTotal.textContent = '—';
+        outPer.textContent   = '—';
+      }
+
+      function calc() {
+        var billRaw   = billInput.value.trim();
+        var tipRaw    = tipInput.value.trim();
+        var peopleRaw = peopleInput.value.trim();
+
+        var valid = true;
+
+        // Validate bill
+        var bill = parseFloat(billRaw);
+        if (billRaw === '' || !isFinite(bill) || bill <= 0 || bill > 999999.99) {
+          showError(billError, billInput);
+          valid = false;
+        } else {
+          clearError(billError, billInput);
+        }
+
+        // Validate tip
+        var tipPct = parseFloat(tipRaw);
+        if (tipRaw === '' || !isFinite(tipPct) || tipPct < 0) {
+          showError(tipError, tipInput);
+          valid = false;
+        } else {
+          clearError(tipError, tipInput);
+        }
+
+        // Validate people
+        var people = parseInt(peopleRaw, 10);
+        if (
+          peopleRaw === '' ||
+          !isFinite(people) ||
+          people < 1 ||
+          people > 100 ||
+          String(Math.floor(people)) !== peopleRaw ||
+          peopleRaw.indexOf('.') !== -1
+        ) {
+          showError(peopleError, peopleInput);
+          valid = false;
+        } else {
+          clearError(peopleError, peopleInput);
+        }
+
+        // If any field is still empty (no user input yet), hide errors and clear output
+        if (billRaw === '' || tipRaw === '' || peopleRaw === '') {
+          // Suppress errors for untouched fields while clearing output
+          if (billRaw === '') clearError(billError, billInput);
+          if (tipRaw === '')  clearError(tipError, tipInput);
+          if (peopleRaw === '') clearError(peopleError, peopleInput);
+          clearOutput();
+          return;
+        }
+
+        if (!valid) {
+          clearOutput();
+          return;
+        }
+
+        // Compute in cents
+        var billCents  = Math.round(bill * 100);
+        var tipCents   = Math.round(billCents * tipPct / 100);
+        var totalCents = billCents + tipCents;
+
+        var basePer    = Math.floor(totalCents / people); // cents
+        // remainder = totalCents % people — not shown, just compute base
+
+        // Display
+        outTip.textContent   = formatMoney(tipCents);
+        outTotal.textContent = formatMoney(totalCents);
+        outPer.textContent   = formatMoney(basePer);
+        outPerLabel.textContent = people === 1 ? 'You pay' : 'Each person pays';
+
+        output.classList.add('visible');
+      }
+
+      // On load, just clear errors (inputs are empty)
+      clearOutput();
+    })();
+  </script>
+</body>
+</html>

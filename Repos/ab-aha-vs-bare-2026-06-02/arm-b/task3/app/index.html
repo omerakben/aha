@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tip &amp; Bill Splitter</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f0f4f8;
+      --card:     #ffffff;
+      --primary:  #2d6a4f;
+      --primary-h:#1b4332;
+      --accent:   #52b788;
+      --accent-l: #d8f3dc;
+      --text:     #1b1b2f;
+      --muted:    #6b7280;
+      --border:   #d1d5db;
+      --radius:   12px;
+      --shadow:   0 4px 24px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 32px 16px 64px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 480px;
+      padding: 32px 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 28px;
+      letter-spacing: -.5px;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1.1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+    }
+    input[type="number"]:focus { border-color: var(--accent); }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: .4; }
+
+    /* Tip preset buttons */
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .preset-btn {
+      flex: 1 1 0;
+      min-width: 56px;
+      padding: 8px 4px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background .12s, color .12s, border-color .12s;
+    }
+    .preset-btn:hover {
+      background: var(--accent-l);
+      border-color: var(--accent);
+      color: var(--primary);
+    }
+    .preset-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .tip-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .tip-row input { flex: 1; }
+    .tip-row span {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    /* Results */
+    .results {
+      margin-top: 28px;
+      border-top: 1.5px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .result-label {
+      font-size: .9rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-row.highlight .result-label { color: var(--primary); font-weight: 600; }
+    .result-row.highlight .result-value { font-size: 1.45rem; color: var(--primary); }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: .82rem;
+      margin-top: 4px;
+      min-height: 1em;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>Tip &amp; Bill Splitter</h1>
+
+  <!-- Bill amount -->
+  <div class="field">
+    <label for="bill">Bill amount ($)</label>
+    <input id="bill" type="number" min="0" step="0.01" placeholder="0.00" />
+    <div class="error-msg" id="bill-err"></div>
+  </div>
+
+  <!-- Tip percentage -->
+  <div class="field">
+    <label>Tip %</label>
+    <div class="presets" id="presets">
+      <button class="preset-btn" data-pct="10">10%</button>
+      <button class="preset-btn" data-pct="15">15%</button>
+      <button class="preset-btn active" data-pct="18">18%</button>
+      <button class="preset-btn" data-pct="20">20%</button>
+      <button class="preset-btn" data-pct="25">25%</button>
+    </div>
+    <div class="tip-row">
+      <input id="tip-pct" type="number" min="0" max="100" step="1" value="18" />
+      <span>%</span>
+    </div>
+    <div class="error-msg" id="tip-err"></div>
+  </div>
+
+  <!-- Number of people -->
+  <div class="field">
+    <label for="people">Number of people</label>
+    <input id="people" type="number" min="1" step="1" value="2" />
+    <div class="error-msg" id="people-err"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="results">
+    <div class="result-row">
+      <span class="result-label">Tip amount</span>
+      <span class="result-value" id="out-tip">$0.00</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Total bill</span>
+      <span class="result-value" id="out-total">$0.00</span>
+    </div>
+    <div class="divider"></div>
+    <div class="result-row highlight">
+      <span class="result-label">Each person pays</span>
+      <span class="result-value" id="out-per-person">$0.00</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const billInput   = document.getElementById('bill');
+  const tipInput    = document.getElementById('tip-pct');
+  const peopleInput = document.getElementById('people');
+  const presetBtns  = document.querySelectorAll('.preset-btn');
+
+  const outTip       = document.getElementById('out-tip');
+  const outTotal     = document.getElementById('out-total');
+  const outPerPerson = document.getElementById('out-per-person');
+
+  const billErr   = document.getElementById('bill-err');
+  const tipErr    = document.getElementById('tip-err');
+  const peopleErr = document.getElementById('people-err');
+
+  function fmt(n) {
+    return '$' + n.toFixed(2);
+  }
+
+  function calculate() {
+    billErr.textContent = '';
+    tipErr.textContent  = '';
+    peopleErr.textContent = '';
+
+    const bill   = parseFloat(billInput.value);
+    const tipPct = parseFloat(tipInput.value);
+    const people = parseInt(peopleInput.value, 10);
+
+    let valid = true;
+
+    if (isNaN(bill) || bill < 0) {
+      billErr.textContent = 'Enter a valid bill amount.';
+      valid = false;
+    }
+    if (isNaN(tipPct) || tipPct < 0 || tipPct > 100) {
+      tipErr.textContent = 'Enter a tip between 0 and 100.';
+      valid = false;
+    }
+    if (isNaN(people) || people < 1) {
+      peopleErr.textContent = 'At least 1 person required.';
+      valid = false;
+    }
+
+    if (!valid) {
+      outTip.textContent       = '—';
+      outTotal.textContent     = '—';
+      outPerPerson.textContent = '—';
+      return;
+    }
+
+    const tipAmt   = bill * (tipPct / 100);
+    const total    = bill + tipAmt;
+    const perPerson = total / people;
+
+    outTip.textContent       = fmt(tipAmt);
+    outTotal.textContent     = fmt(total);
+    outPerPerson.textContent = fmt(perPerson);
+  }
+
+  // Preset button click
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      tipInput.value = btn.dataset.pct;
+      calculate();
+    });
+  });
+
+  // Typing a custom tip deactivates presets
+  tipInput.addEventListener('input', () => {
+    const v = parseFloat(tipInput.value);
+    presetBtns.forEach(btn => {
+      btn.classList.toggle('active', parseFloat(btn.dataset.pct) === v);
+    });
+    calculate();
+  });
+
+  billInput.addEventListener('input', calculate);
+  peopleInput.addEventListener('input', calculate);
+
+  // Initial render
+  calculate();
+</script>
+</body>
+</html>
