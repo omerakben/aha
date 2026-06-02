@@ -126,3 +126,35 @@ Honest takeaways:
    value tracks how much unstated-but-important intent exists, and how well the human answers the gates.
 5. Economics: ~$3 extra across 3 throwaway toys is a bad trade. The same $3 on kept/extended software, where
    the avoided rework and the bricked-on-corrupt-storage class of bug actually bite, is likely a good trade.
+
+## Scope and external validity (added after maestro review)
+
+This test measured AHA in the regime where it is weakest: tiny, zero-context, single-file tasks that
+a one-shot prompt already builds well. That is, by construction, the wrong place to see AHA's main mechanism.
+
+Model the cost as two parts:
+- Alignment cost (ask + align): roughly FIXED per task (~$0.9 here), nearly independent of codebase size.
+- Build cost: on a real project, dominated by the builder's blind exploration — reading many files,
+  rebuilding context across turns, wandering down wrong paths, verbose dead-ends, scope creep.
+
+On a toy task, exploration is ~0, so alignment is pure overhead and AHA looks 4.6x more expensive. On a
+real multi-layer pre-production codebase, exploration is the dominant token sink, and a bounded handoff
+(contract, what-not-to-touch, acceptance checks) caps it. Past a CROSSOVER point — the codebase
+size/complexity where exploration savings exceed the fixed alignment cost — AHA REDUCES total tokens and
+cost rather than raising them. This experiment sits far below that crossover; real projects sit far above it.
+
+The four token sinks AHA attacks in the real regime: (1) blind file/context discovery, (2) context
+rebuild/re-reading across turns, (3) wandering and rework down wrong paths, (4) verbosity and scope creep.
+ask-me + align-me convert tacit intent into an explicit contract so the builder reads with intent instead
+of crawling the repo at random.
+
+Caveat that does not vanish at scale: AHA's win scales with exploration savings AND with alignment
+correctness. A wrong or contradictory brief (see task 3) sends the builder confidently down a bounded wrong
+path — cheaper to run, but the error is structural and costlier to unwind in a real codebase. AHA lowers
+exploration cost and raises the stakes on getting alignment right; that is where the human's gate answers
+carry the weight.
+
+Refined verdict: AHA is a poor trade for quick, one-shot, well-understood tasks (toys, scripts). It is
+spot-on for ongoing, multi-layer, real projects in or near production, where it shifts from cost-multiplier
+to cost-reducer by replacing blind exploration with an explicit contract. The toy battery here is a lower
+bound on AHA's value, not a representative sample.
