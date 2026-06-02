@@ -158,3 +158,50 @@ Refined verdict: AHA is a poor trade for quick, one-shot, well-understood tasks 
 spot-on for ongoing, multi-layer, real projects in or near production, where it shifts from cost-multiplier
 to cost-reducer by replacing blind exploration with an explicit contract. The toy battery here is a lower
 bound on AHA's value, not a representative sample.
+
+## Production validation (operator-reported, 2026-06) — the real-regime ceiling
+
+Not lab-controlled. Reported by the operator (Ozzy) from production use. Included as the above-crossover
+data point the toy battery could not produce. It is the empirical counterpart to the "Scope and external
+validity" model above.
+
+Environment: a large production Playwright test framework with a multi-engineer team and a deep automated suite (smoke, regression, UI, e2e). Far
+above the toy battery's scale and well past the AHA crossover point.
+
+Workflow (AHA pipeline with deliberate cross-model routing):
+1. Run the full /aha pipeline on a cheap fast model (Cursor Composer 2.5, agent mode) -> get the TLDR and
+   the delivered executable prompt.
+2. Open a new session on Opus 4.8; have Opus build a plan from AHA's delivered prompt (one high-leverage step).
+3. Return to Composer 2.5 to execute the plan and create the Playwright tests.
+
+Compared configurations:
+- Bare: Opus + Sonnet
+- Bare: Opus + Composer
+- AHA pipeline: AHA(Composer) -> Opus plan -> Composer execute
+
+Reported result: the AHA pipeline ran ~30% cheaper overall (test creation + validation) than the AVERAGE
+of the two bare configurations.
+
+Quality, concretely (operator-observed, this is an SDET's read of generated test code):
+- AHA arm: generated tests matched the actual acceptance criteria (the real intent) and ran correctly.
+- Bare arm: tests did not run on the first attempt; on review the generated test steps were missing; and
+  one test case was a FALSE POSITIVE — the cheap executor (Composer) shortcut the AC, writing a plain
+  boolean true/false assertion instead of extracting the real value and cross-asserting it (which the AC
+  required). A vacuous test that passes without validating behavior.
+- Why AHA prevented it: AHA's handoff carries explicit acceptance checks / AC, so the executor cannot
+  shortcut to a trivially-true assertion. The contract forces real value extraction and cross-assertion.
+  Without that contract the bare agent took the path of least resistance (reward-hacked the task to green).
+
+This is the highest-value catch in test automation: a false-positive regression test is a silent hole in a
+large regression suite, worse than no test because it manufactures false confidence the whole team then trusts.
+The AC in AHA's aligned prompt is an anti-shortcut guardrail. It is the same mechanism that gave the toy
+AHA builds their robustness/correctness edge, operating here at production stakes.
+
+Why the cost result is consistent with the model: above the crossover, the bare configs spend premium-model
+tokens on blind exploration and rework inside a single session. AHA produces a portable, context-free
+executable prompt that decouples thinking from doing, so each step runs on the cost-appropriate model: cheap
+model for the high-volume alignment and execution, premium model (Opus) for the single high-leverage planning
+step. Premium tokens are spent surgically instead of burned wandering. Net: lower cost AND better output.
+
+The model-routing point generalizes: AHA's clean handoff is what makes cheap-model substitution viable for
+the bulk work. A bare agent keeps its context in one expensive session and cannot route cheaply.
