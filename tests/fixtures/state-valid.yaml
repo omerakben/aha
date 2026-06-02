@@ -1,0 +1,30 @@
+aha_version: 1
+state_revision: 3
+created_by_aha_version: 1.0
+active_session_id: "fix-webhooks-20260602-1015"
+project:
+  name: "demo"
+  repo_root: "/tmp/demo"
+sessions:
+  - id: "fix-webhooks-20260602-1015"
+    started_at: "2026-06-02T10:15:00"
+    last_touched_at: "2026-06-02T10:40:00"
+    mode: full
+    status: handed_off
+    task:
+      raw: "triage failed webhook deliveries"
+    handoff_contract:
+      objective: "classify webhook failure and suggest a retry"
+      acceptance_checks:
+        - "every row has a failure_type"
+memory:
+  stable_rules:
+    - id: "r1"
+      text: "coding handoffs require a validation command"
+      scope: coding
+      source: debrief
+      status: active
+      review_by: "2026-09-01"
+  open_threads: []
+history:
+  sessions: []
