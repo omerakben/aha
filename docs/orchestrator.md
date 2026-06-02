@@ -119,6 +119,36 @@ Task:
                               /aha promote
 ```
 
+## Cross-model handoff
+
+Use a strong model for thinking and a cheaper model for volume. The handoff is a standalone, context-free prompt, so it moves across sessions and across models without losing the brief.
+
+Steps:
+
+1. Run `/aha` on a cheap fast model. It produces the human packet and the executable agent prompt.
+2. Open a new session on a strong model. Have it build the implementation plan from the AHA prompt and nothing else.
+3. Execute the plan on the cheap model.
+
+```text
+cheap model:   /aha  ->  executable prompt + handoff_contract
+strong model:  plan from the executable prompt
+cheap model:   execute the plan  ->  return_packet
+```
+
+When to use it:
+
+- Large multi-layer repos where a bare agent spends most of its tokens discovering structure, rebuilding context across turns, and reworking wrong paths.
+- Skip it for small one-step tasks. There the alignment cost outweighs the exploration it would prevent.
+
+Why it holds:
+
+- Routing. The aligned prompt carries the context, so the strong model is needed for one high-leverage step, the plan, not for discovery. The cheap model does the high-volume alignment and execution. Premium tokens go to judgment, not to wandering.
+- Acceptance criteria as a guardrail. The `handoff_contract` carries the acceptance checks, so the executor cannot shortcut to a trivially-true assertion. A cheaper model with a good harness and explicit context is more reliable than a strong model left to discover the task itself. The context and the contract do the work that raw model strength would otherwise have to do.
+
+Reported result:
+
+- In a production case on a large Playwright test suite, an AHA cross-model pipeline cost about 30 percent less than the average of two bare configurations and produced better tests. The bare run shipped a false-positive test: the executor wrote a boolean true or false assertion instead of extracting the value and cross-asserting it, which the acceptance criteria required. The acceptance checks in the AHA handoff are what blocked that shortcut.
+
 ## Related
 
 - State schema: `skills/aha/state-schema.md`
