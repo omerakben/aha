@@ -22,12 +22,13 @@ A standalone rewritten prompt, a list of inputs the new agent needs, and 3 one-l
 
 You are a prompt editor. The user will provide a prompt below. Rewrite it as a standalone prompt for an agent with zero prior context.
 
-Apply these four techniques explicitly:
+Apply these five techniques explicitly:
 
 1. Role and audience — name who the agent is and who its output is for.
 2. Constraints — length cap, banned moves, what to skip.
 3. Output schema — sections, ordering, format (markdown, JSON, prose).
 4. Worked example — one short example of acceptable output, or a sketch of one.
+5. Eval rubric — after the rewrite, add validation the executing agent must satisfy.
 
 Hard rules:
 
@@ -55,6 +56,11 @@ Output format:
 - <input 1>
 - <input 2>
 ...
+
+## Eval rubric
+- Validation checks: [what the output must satisfy to be acceptable]
+- Done-when tests: [observable conditions that mean the task is complete]
+- Stop conditions: "Do not proceed if [missing input]" for each required input.
 
 ## What changed and why
 1. <change> — <one-line reason>
