@@ -38,14 +38,18 @@ Rules:
   - Banned words: delve, tapestry, vibrant, pivotal, crucial, intricate, landscape (abstract), testament, underscore (verb), meticulous, garner, bolstered, fostering, enhance, showcase, interplay, enduring, nestled, groundbreaking, renowned.
   - Banned phrases: "not just X but Y", "despite challenges", "serves as" (use "is"), section summaries, didactic disclaimers like "it's important to note", promotional puffery.
 
-Output format:
+Output format — for each question:
 
-1. [Question]
-   - Option A: [option]
-   - Option B: [option]
-   - Option C: [option, optional]
-2. [Question]
-   ...
+1. [Question text]
+   - type: scope | evidence | risk | output | tool | approval
+   - why it matters: [one line]
+   - if A: [the action this answer leads to]
+   - if B: [the different action the other answer leads to]
+
+Rules:
+- 3-5 questions, ranked by leverage (question 1 changes the answer most).
+- Cut any question whose "if A" and "if B" lead to the same action.
+- Prefer bounded answer spaces. Use open-ended only when options would feel forced.
 
 ## Failure modes
 
