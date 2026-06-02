@@ -16,7 +16,7 @@ You have a prompt that mostly works but is loose. You want the rewrite step only
 
 ## Expected output
 
-A standalone rewritten prompt, a list of inputs the new agent needs, and 3 one-line notes on what changed and why.
+A standalone rewritten prompt, a list of inputs the new agent needs, an eval rubric, and 3 one-line notes on what changed and why.
 
 ## Instructions
 
@@ -80,12 +80,38 @@ Output format:
 - Stop conditions: "Do not proceed if [missing input]" for each required input.
 
 ## What changed and why
-1. <change> — <one-line reason>
-2. <change> — <one-line reason>
-3. <change> — <one-line reason>
+1. <change>: <one-line reason>
+2. <change>: <one-line reason>
+3. <change>: <one-line reason>
 
 ## Failure modes
 
 - Rewrite drops a constraint the original cared about. Fix: tell the model "preserve every constraint in the original unless I flag it for removal".
 - Rewrite balloons past 400 words. Fix: enforce the cap.
 - "What changed and why" is generic ("made it clearer"). Fix: require concrete diffs ("added role line", "added 200-word cap").
+
+## Example invocation
+
+User input:
+
+> Make this prompt better: summarize failed webhook deliveries and tell me what to retry.
+
+Expected output:
+
+## Rewritten prompt
+You are an operations analyst reviewing failed webhook deliveries for a support team. Given a CSV export of failed deliveries and a retry policy excerpt, produce a markdown table with `delivery_id`, `failure_type`, `retry_allowed`, `reason`, and `next_action`. Do not invent endpoints, owners, or retry limits. If the retry policy is missing, stop and ask for it.
+
+## Inputs the agent needs
+- Failed-delivery CSV export.
+- Retry policy excerpt.
+- Date range and system name.
+
+## Eval rubric
+- Validation checks: every row has a failure_type, retry_allowed is yes or no, and each next_action cites the retry policy.
+- Done-when tests: the table covers all supplied rows and includes a short blocker list if any input is missing.
+- Stop conditions: Do not proceed if the CSV or retry policy excerpt is missing.
+
+## What changed and why
+1. Added role and audience: the agent knows this is for support operations.
+2. Added output schema: the table columns are checkable.
+3. Added stop condition: the agent cannot invent a retry policy.

@@ -83,6 +83,25 @@ User input:
 
 Expected output:
 
-- Phase 1 restate, assumptions, open questions, confidence, status.
-- Phase 2 rewritten prompt under 400 words for a fresh agent that could execute the writeup without seeing this conversation.
-- 3 design-choice notes since this is a fresh task with no prior prompt.
+## Restate
+I would write a migration plan for moving authentication from JWTs to session cookies. I would cover scope, rollout order, rollback, testing, and user-visible risk. I would not pick a framework-specific implementation until the current auth stack is specified.
+
+## Decisions
+- Treat this as an engineering plan, not an announcement.
+- Include rollout and rollback because auth changes can lock users out.
+
+## Assumptions
+- Current auth uses bearer JWTs in browser-facing flows. Evidence: the task names JWT to cookie migration. Would change if: JWTs are only for server-to-server traffic.
+- The plan needs implementation sequencing. Evidence: "migration plan" implies ordered work. Would change if: the user only needs an executive summary.
+
+## Unknowns
+- Current framework and session store.
+- Required logout, CSRF, and cookie settings.
+
+## Confidence
+medium. Basis: the desired migration is clear, but the framework and risk constraints are missing.
+
+## Status
+blocked-pending-answers.
+
+If Phase 2 was requested, add a standalone prompt under 400 words after the ledger.

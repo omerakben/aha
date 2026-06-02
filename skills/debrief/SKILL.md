@@ -80,6 +80,13 @@ User input:
 
 > Packet: agent to triage failed webhook deliveries. In scope: classify failure type, suggest retry.
 > What happened: agent classified correctly but invented a retry URL that doesn't exist. Retries section was empty in the packet.
+> return_packet:
+>   status: complete
+>   files_changed: []
+>   commands_run: []
+>   acceptance_check_results:
+>     - "retry URL verified: fail; no policy source was supplied"
+>   blockers: []
 
 Expected output:
 
@@ -94,6 +101,15 @@ Expected output:
 ## Root causes
 1. Missing input: retry policy was listed as [SPECIFY: ...] but never filled in before the run.
 2. Output cap not enforced: the word "max" in the schema was not backed by a hard instruction.
+
+## Return-packet check
+Status: conflicting. The packet claims complete and lists no blockers, but the acceptance check failed because the retry policy source was missing.
+
+## AHA delta
+AHA should have added a stop condition: do not suggest retries until the retry policy excerpt is pasted.
+
+## Proposed rules
+1. Rule: Handoffs that request retries must include the retry policy excerpt or a stop condition. Scope: coding. Provenance: this session, missing retry policy break. Status: proposed.
 
 ## One change for the next run
 In the Inputs checklist, replace "[SPECIFY: retry policy excerpt]" with a required gate: "Do not start phase 4 until this item is pasted." The agent invented the URL because it had no data and no instruction to stop.

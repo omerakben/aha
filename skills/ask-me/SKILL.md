@@ -65,15 +65,20 @@ User input:
 
 Expected output:
 
-1. What is the deliverable format?
-   - Option A: Slack announcement (under 200 words)
-   - Option B: Confluence doc with step-by-step runbook
-   - Option C: Email to engineering with timeline and owners
-2. Who is the primary audience?
-   - Option A: Engineers who deploy
-   - Option B: PMs and stakeholders who need status only
+1. What output should the team receive first?
+   - type: output
+   - why it matters: A short update, a runbook, and an email need different evidence and length.
+   - if A: If this is a short update, I will ask for the rollout date and write under 200 words.
+   - if B: If this is a runbook, I will ask for steps, owners, and rollback details before drafting.
+2. Who must act after reading it?
+   - type: scope
+   - why it matters: Operators need commands and gates; stakeholders need timing and impact.
+   - if A: If operators act on it, I will focus on exact steps and stop conditions.
+   - if B: If stakeholders act on it, I will focus on status, risk, and owner handoff.
 3. What changed compared to the old process?
-   - Option A: New tooling only (same steps)
-   - Option B: New approval gate or rollback policy
+   - type: risk
+   - why it matters: New approval or rollback rules change the message from FYI to operational guidance.
+   - if A: If only tooling changed, I will keep the note short and link to the same process.
+   - if B: If approval or rollback changed, I will include the new gate and who can approve it.
 
-No plan, no draft — questions only.
+No plan. No draft. Questions only.
