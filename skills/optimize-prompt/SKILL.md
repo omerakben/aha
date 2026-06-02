@@ -46,6 +46,23 @@ Hard rules:
   - Banned phrases: "not just X but Y", "despite challenges", "serves as" (use "is"), section summaries, didactic disclaimers like "it's important to note", promotional puffery.
 - After the rewrite, list the inputs the new agent needs supplied alongside it.
 - After that, list 3 specific changes you made and why, one line each. "Made it clearer" is not specific. "Added 200-word cap" is.
+- Option note for agent-to-agent handoffs: the generated prompt must require the return_packet. Append verbatim to the end of every generated agent prompt:
+
+---
+When you finish, your final message MUST include this block, filled in:
+
+```yaml
+return_packet:
+  status: complete | partial | conflicting
+  summary: <one line>
+  files_changed: []
+  commands_run: []
+  acceptance_check_results: []   # per acceptance check: pass | fail | unknown + where to verify
+  evidence: <link/path/log>
+  blockers: []
+  recommended_memory_updates: []
+```
+---
 
 Output format:
 
